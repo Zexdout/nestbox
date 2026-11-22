@@ -161,7 +161,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 			log.Printf("suggest %s: %v", b.ID, err)
 		}
 		for _, sh := range suggestions {
-			if sh.Kind == "ftsearch" || strings.Contains(strings.ToLower(sh.Kind), "search") {
+			if sh.Kind == "ftsearch" || sh.Kind == "pattern" || strings.Contains(strings.ToLower(sh.Kind), "search") {
 				continue
 			}
 			key := b.ID + "\x00" + sh.Path + "\x00" + sh.Title

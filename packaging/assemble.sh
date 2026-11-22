@@ -2,9 +2,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-GO="${GO:-$HOME/sdk/go/bin/go}"
-if [[ ! -x "$GO" ]]; then
-  GO="$(command -v go)"
+if [[ -z "${GO:-}" ]]; then
+  if [[ -x "$HOME/sdk/go/bin/go" ]]; then
+    GO="$HOME/sdk/go/bin/go"
+  elif command -v go >/dev/null 2>&1 && [[ "$(command -v go)" != "/usr/bin/go" ]]; then
+    GO="$(command -v go)"
+  fi
 fi
 DIST="$ROOT/dist-usb/NESTBOX"
 
@@ -14,10 +17,17 @@ if [[ ! -d "$ROOT/cmd/nestbox/dist" ]]; then
 fi
 
 mkdir -p "$ROOT/bin"
-echo "Building Nestbox binaries…"
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 "$GO" build -o "$ROOT/bin/Nestbox-arm64" "$ROOT/cmd/nestbox"
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox-amd64" "$ROOT/cmd/nestbox"
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox.exe" "$ROOT/cmd/nestbox"
+if [[ -n "${GO:-}" ]]; then
+  echo "Building Nestbox binaries with $GO"
+  CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 "$GO" build -o "$ROOT/bin/Nestbox-arm64" "$ROOT/cmd/nestbox"
+  CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox-amd64" "$ROOT/cmd/nestbox"
+  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox.exe" "$ROOT/cmd/nestbox"
+  cp "$ROOT/bin/Nestbox-arm64" "$ROOT/bin/Nestbox"
+fi
+if [[ ! -f "$ROOT/bin/Nestbox" || ! -f "$ROOT/bin/Nestbox-amd64" || ! -f "$ROOT/bin/Nestbox.exe" ]]; then
+  echo "Missing Nestbox binaries in bin/. Install Go and rerun, or run: make nestbox" >&2
+  exit 1
+fi
 
 rm -rf "$ROOT/dist-usb"
 mkdir -p "$DIST/app/services/kiwix" \
@@ -25,13 +35,10 @@ mkdir -p "$DIST/app/services/kiwix" \
   "$DIST/config" \
   "$DIST/licenses"
 
-if command -v lipo >/dev/null 2>&1; then
-  lipo -create -output "$DIST/Nestbox" "$ROOT/bin/Nestbox-arm64" "$ROOT/bin/Nestbox-amd64"
-else
-  cp "$ROOT/bin/Nestbox-arm64" "$DIST/Nestbox"
-  cp "$ROOT/bin/Nestbox-amd64" "$DIST/Nestbox-amd64"
-fi
-chmod +x "$DIST/Nestbox"
+# Keep separate architecture binaries so packaging does not need Xcode lipo.
+cp "$ROOT/bin/Nestbox" "$DIST/Nestbox"
+cp "$ROOT/bin/Nestbox-amd64" "$DIST/Nestbox-amd64"
+chmod +x "$DIST/Nestbox" "$DIST/Nestbox-amd64"
 cp "$ROOT/bin/Nestbox.exe" "$DIST/Nestbox.exe"
 cp "$ROOT/packaging/Start-Nestbox.command" "$DIST/Start-Nestbox.command"
 chmod +x "$DIST/Start-Nestbox.command"

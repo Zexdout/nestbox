@@ -65,7 +65,7 @@ export default function App() {
 
   function openHit(hit: SearchHit) {
     setActiveId(hit.viewerURL);
-    setReaderURL(hit.viewerURL);
+    setReaderURL(hit.contentURL || hit.viewerURL);
   }
 
   async function onShutdown() {
@@ -192,7 +192,7 @@ export default function App() {
 
         <section className="reader" aria-label="Reader">
           {readerURL ? (
-            <iframe title="Offline reader" src={readerURL} />
+            <iframe key={readerURL} title="Offline reader" src={readerURL} />
           ) : (
             <div className="reader-empty">
               <h2>Offline library</h2>

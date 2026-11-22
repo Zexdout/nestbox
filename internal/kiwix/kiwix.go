@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"html"
 	"io"
 	"net"
 	"net/http"
@@ -200,9 +201,9 @@ func parseSuggest(bookID string, body []byte) ([]SuggestHit, error) {
 	}
 	var hits []SuggestHit
 	for _, it := range items {
-		title := it.Value
+		title := html.UnescapeString(it.Value)
 		if title == "" {
-			title = it.Label
+			title = html.UnescapeString(it.Label)
 		}
 		if title == "" {
 			continue
