@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -26,14 +27,15 @@ type Server struct {
 	cfg    config.Config
 	ui     fs.FS
 	books  []catalog.Book
+	maps   []catalog.Map
 	kiwix  *kiwix.Process
 	http   *http.Server
 	mu     sync.RWMutex
 	stop   func()
 }
 
-func New(cfg config.Config, ui fs.FS, books []catalog.Book, kx *kiwix.Process, stop func()) *Server {
-	return &Server{cfg: cfg, ui: ui, books: books, kiwix: kx, stop: stop}
+func New(cfg config.Config, ui fs.FS, books []catalog.Book, maps []catalog.Map, kx *kiwix.Process, stop func()) *Server {
+	return &Server{cfg: cfg, ui: ui, books: books, maps: maps, kiwix: kx, stop: stop}
 }
 
 func (s *Server) SetKiwix(kx *kiwix.Process) {
@@ -54,6 +56,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/library", s.handleLibrary)
 	mux.HandleFunc("GET /api/search", s.handleSearch)
 	mux.HandleFunc("POST /api/shutdown", s.handleShutdown)
+	mux.HandleFunc("GET /maps/{file}", s.handleMapFile)
 
 	if s.kiwix != nil {
 		target, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", s.kiwix.Port))
@@ -102,6 +105,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"url":     s.cfg.PublicURL(),
 		"kiwix":   s.kiwix != nil && s.kiwix.Alive(),
 		"books":   len(s.books),
+		"maps":    len(s.maps),
 		"offline": true,
 	})
 }
@@ -111,7 +115,34 @@ func (s *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"books": s.books,
+		"maps":  s.maps,
 	})
+}
+
+func (s *Server) handleMapFile(w http.ResponseWriter, r *http.Request) {
+	name := path.Base(r.PathValue("file"))
+	if name == "." || name == "/" || !strings.HasSuffix(strings.ToLower(name), ".pmtiles") {
+		http.NotFound(w, r)
+		return
+	}
+	full := filepath.Join(s.cfg.ContentDir, "maps", name)
+	if rel, err := filepath.Rel(filepath.Join(s.cfg.ContentDir, "maps"), full); err != nil || strings.HasPrefix(rel, "..") {
+		http.NotFound(w, r)
+		return
+	}
+	f, err := os.Open(full)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "application/vnd.pmtiles")
+	http.ServeContent(w, r, name, info.ModTime(), f)
 }
 
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {

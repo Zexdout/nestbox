@@ -164,6 +164,10 @@ a {
   overflow: auto;
 }
 
+.section-heading {
+  margin-top: 1.6rem;
+}
+
 .pane h2,
 .reader-empty h2 {
   margin: 0 0 0.75rem;
@@ -259,6 +263,17 @@ a {
   width: 100%;
   border: 0;
   background: white;
+}
+
+.map-pane {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.map-pane .maplibregl-ctrl-attrib {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
 }
 
 .reader-empty {

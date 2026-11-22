@@ -2,6 +2,7 @@
 /bin/
 /dist-usb/
 /cmd/nestbox/dist/assets/
+/cmd/nestbox/dist/map-assets/
 
 # Node
 /web/node_modules/
@@ -9,6 +10,7 @@
 
 # Content and vendored binaries (fetched by scripts)
 *.zim
+*.pmtiles
 /app/services/kiwix/**
 !/app/services/kiwix/.gitkeep
 !/app/services/kiwix/**/.gitkeep

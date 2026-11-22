@@ -1,0 +1,10 @@
+OpenStreetMap data included in Nestbox map files is © OpenStreetMap
+contributors and available under the Open Database License (ODbL).
+
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/
+
+Tiles are packaged using the Protomaps basemap, which is derived from
+OpenStreetMap and related open datasets.
+
+https://protomaps.com/

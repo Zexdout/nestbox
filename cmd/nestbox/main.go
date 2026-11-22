@@ -50,6 +50,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	maps, err := catalog.ScanMaps(cfg.ContentDir)
+	if err != nil {
+		return err
+	}
 
 	fmt.Printf("\n  Nestbox — Plug in. Open. Know.\n")
 	fmt.Printf("  Root: %s\n", root)
@@ -82,7 +86,10 @@ func run() error {
 		})
 	}
 
-	srv := server.New(cfg, ui, books, kx, shutdown)
+	if len(maps) > 0 {
+		log.Printf("maps: %d region%s", len(maps), mapPlural(len(maps)))
+	}
+	srv := server.New(cfg, ui, books, maps, kx, shutdown)
 
 	errCh := make(chan error, 1)
 	go func() {
@@ -137,4 +144,11 @@ func stopKiwix(kx *kiwix.Process) error {
 		return nil
 	}
 	return kx.Stop()
+}
+
+func mapPlural(n int) string {
+	if n == 1 {
+		return ""
+	}
+	return "s"
 }

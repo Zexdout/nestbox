@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   Book,
   Health,
+  MapItem,
   SearchHit,
   formatBytes,
   getHealth,
@@ -9,13 +10,16 @@ import {
   searchLibrary,
   shutdown,
 } from "./api";
+import MapView from "./MapView";
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
+  const [maps, setMaps] = useState<MapItem[]>([]);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [readerURL, setReaderURL] = useState<string | null>(null);
+  const [activeMap, setActiveMap] = useState<MapItem | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
@@ -29,7 +33,8 @@ export default function App() {
         const [h, lib] = await Promise.all([getHealth(), getLibrary()]);
         if (cancelled) return;
         setHealth(h);
-        setBooks(lib);
+        setBooks(lib.books);
+        setMaps(lib.maps);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Could not load Nestbox.");
       }
@@ -60,11 +65,19 @@ export default function App() {
 
   function openBook(book: Book) {
     setActiveId(book.id);
+    setActiveMap(null);
     setReaderURL(book.viewerURL);
+  }
+
+  function openMap(item: MapItem) {
+    setActiveId(item.id);
+    setReaderURL(null);
+    setActiveMap(item);
   }
 
   function openHit(hit: SearchHit) {
     setActiveId(hit.viewerURL);
+    setActiveMap(null);
     setReaderURL(hit.contentURL || hit.viewerURL);
   }
 
@@ -186,12 +199,38 @@ export default function App() {
                   ))}
                 </div>
               )}
+
+              <h2 className="section-heading">Maps</h2>
+              {maps.length === 0 ? (
+                <p className="empty">
+                  No offline maps yet. Place .pmtiles files in content/maps, then start Nestbox
+                  again.
+                </p>
+              ) : (
+                <div className="cards">
+                  {maps.map((item) => (
+                    <button
+                      key={item.id}
+                      className={activeId === item.id ? "card active" : "card"}
+                      type="button"
+                      onClick={() => openMap(item)}
+                    >
+                      <p className="card-title">{item.title}</p>
+                      <p className="muted">
+                        {item.description} · {formatBytes(item.sizeBytes)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </aside>
 
         <section className="reader" aria-label="Reader">
-          {readerURL ? (
+          {activeMap ? (
+            <MapView key={activeMap.id} map={activeMap} />
+          ) : readerURL ? (
             <iframe key={readerURL} title="Offline reader" src={readerURL} />
           ) : (
             <div className="reader-empty">
@@ -204,7 +243,7 @@ export default function App() {
       </div>
 
       <footer className="colophon">
-        Wikipedia and other ZIM collections are available under CC BY-SA. Reader powered by Kiwix.
+        Wikipedia is CC BY-SA. Maps are © OpenStreetMap contributors (ODbL), tiles by Protomaps.
         Nestbox stays on this computer.
       </footer>
     </div>

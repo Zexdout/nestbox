@@ -32,6 +32,7 @@ fi
 rm -rf "$ROOT/dist-usb"
 mkdir -p "$DIST/app/services/kiwix" \
   "$DIST/content/wikipedia" \
+  "$DIST/content/maps" \
   "$DIST/config" \
   "$DIST/licenses"
 
@@ -62,6 +63,12 @@ if compgen -G "$ROOT/content/wikipedia/*.zim" > /dev/null; then
   cp "$ROOT/content/wikipedia/"*.zim "$DIST/content/wikipedia/"
 else
   echo "Warning: no ZIM files in content/wikipedia" >&2
+fi
+
+if compgen -G "$ROOT/content/maps/*.pmtiles" > /dev/null; then
+  cp "$ROOT/content/maps/"*.pmtiles "$DIST/content/maps/"
+else
+  echo "Warning: no PMTiles files in content/maps" >&2
 fi
 
 if [[ -d "$ROOT/licenses" ]]; then

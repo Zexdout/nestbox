@@ -58,12 +58,22 @@ Wikipedia snapshots live in:
 They are ZIM files from the Kiwix project. Add more .zim
 files there, then start Nestbox again.
 
+Offline maps live in:
+
+  content/maps/
+
+They are PMTiles files built from OpenStreetMap. Oregon
+ships as oregon.pmtiles. Add more regions as .pmtiles
+files, then start Nestbox again.
+
 --------------------------------------------------
 LICENSES
 --------------------------------------------------
 
 Wikipedia content is available under the Creative Commons
 Attribution-ShareAlike license. See licenses/.
+
+Map data is © OpenStreetMap contributors, ODbL. See licenses/.
 
 The Wikipedia reader uses kiwix-serve, which is GNU GPL v3.
 Nestbox launches it as a separate program; it is not compiled

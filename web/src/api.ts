@@ -9,6 +9,19 @@ export type Book = {
   contentURL: string;
 };
 
+export type MapItem = {
+  id: string;
+  title: string;
+  description: string;
+  filename: string;
+  path: string;
+  sizeBytes: number;
+  tilesURL: string;
+  center: [number, number];
+  zoom: number;
+  bounds: [number, number, number, number];
+};
+
 export type Health = {
   ok: boolean;
   name: string;
@@ -16,6 +29,7 @@ export type Health = {
   url: string;
   kiwix: boolean;
   books: number;
+  maps: number;
   offline: boolean;
 };
 
@@ -41,9 +55,9 @@ export async function getHealth(): Promise<Health> {
   return readJSON<Health>(await fetch("/api/health"));
 }
 
-export async function getLibrary(): Promise<Book[]> {
-  const data = await readJSON<{ books: Book[] }>(await fetch("/api/library"));
-  return data.books ?? [];
+export async function getLibrary(): Promise<{ books: Book[]; maps: MapItem[] }> {
+  const data = await readJSON<{ books: Book[]; maps: MapItem[] }>(await fetch("/api/library"));
+  return { books: data.books ?? [], maps: data.maps ?? [] };
 }
 
 export async function searchLibrary(q: string, book?: string): Promise<SearchHit[]> {
