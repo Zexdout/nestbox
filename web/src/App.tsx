@@ -98,6 +98,15 @@ export default function App() {
     return bits.join(" · ");
   }, [health]);
 
+  const wikipedia = useMemo(
+    () => books.filter((book) => book.category !== "preparedness"),
+    [books],
+  );
+  const preparedness = useMemo(
+    () => books.filter((book) => book.category === "preparedness"),
+    [books],
+  );
+
   if (stopped) {
     return (
       <div className="app">
@@ -177,14 +186,38 @@ export default function App() {
           ) : (
             <>
               <h2>The collection</h2>
-              {books.length === 0 ? (
+              {wikipedia.length === 0 ? (
                 <p className="empty">
                   No ZIM libraries found. Place Wikipedia files in the content/wikipedia folder on
                   this drive, then start Nestbox again.
                 </p>
               ) : (
                 <div className="cards">
-                  {books.map((book) => (
+                  {wikipedia.map((book) => (
+                    <button
+                      key={book.id}
+                      className={activeId === book.id ? "card active" : "card"}
+                      type="button"
+                      onClick={() => openBook(book)}
+                    >
+                      <p className="card-title">{book.title}</p>
+                      <p className="muted">
+                        {book.description} · {formatBytes(book.sizeBytes)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <h2 className="section-heading">Preparedness</h2>
+              {preparedness.length === 0 ? (
+                <p className="empty">
+                  No preparedness libraries yet. Place .zim files in content/preparedness, then
+                  start Nestbox again.
+                </p>
+              ) : (
+                <div className="cards">
+                  {preparedness.map((book) => (
                     <button
                       key={book.id}
                       className={activeId === book.id ? "card active" : "card"}
@@ -243,7 +276,8 @@ export default function App() {
       </div>
 
       <footer className="colophon">
-        Wikipedia is CC BY-SA. Maps are © OpenStreetMap contributors (ODbL), tiles by Protomaps.
+        Wikipedia, Wikibooks, and Appropedia are CC BY-SA. Maps are © OpenStreetMap contributors
+        (ODbL), tiles by Protomaps.
         Nestbox stays on this computer.
       </footer>
     </div>

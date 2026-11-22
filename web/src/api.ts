@@ -2,6 +2,7 @@ export type Book = {
   id: string;
   title: string;
   description: string;
+  category: string;
   filename: string;
   path: string;
   sizeBytes: number;

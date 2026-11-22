@@ -13,11 +13,64 @@ type Book struct {
 	ID          string `json:"id"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
+	Category    string `json:"category"`
 	Filename    string `json:"filename"`
 	Path        string `json:"path"`
 	SizeBytes   int64  `json:"sizeBytes"`
 	ViewerURL   string `json:"viewerURL"`
 	ContentURL  string `json:"contentURL"`
+}
+
+type knownBook struct {
+	Title       string
+	Description string
+}
+
+var knownBooks = map[string]knownBook{
+	"wikipedia_en_medicine_maxi": {
+		Title:       "Wikipedia Medicine",
+		Description: "Medical articles from English Wikipedia.",
+	},
+	"wikipedia_en_medicine_mini": {
+		Title:       "Wikipedia Medicine",
+		Description: "Medical article introductions from English Wikipedia.",
+	},
+	"wikipedia_en_medicine_nopic": {
+		Title:       "Wikipedia Medicine",
+		Description: "Medical articles from English Wikipedia, without images.",
+	},
+	"wikibooks_en_all_maxi": {
+		Title:       "Wikibooks",
+		Description: "Textbooks, manuals, and the cookbook.",
+	},
+	"wikibooks_en_all_nopic": {
+		Title:       "Wikibooks",
+		Description: "Textbooks, manuals, and the cookbook, without images.",
+	},
+	"appropedia_en_all_maxi": {
+		Title:       "Appropedia",
+		Description: "Appropriate technology and growing food.",
+	},
+	"zimgit-water_en": {
+		Title:       "Water",
+		Description: "Finding, treating, and storing drinking water.",
+	},
+	"zimgit-food-preparation_en": {
+		Title:       "Food preparation",
+		Description: "Cooking, preserving, and handling food.",
+	},
+	"zimgit-medicine_en": {
+		Title:       "Survival medicine",
+		Description: "Field medicine and first aid.",
+	},
+	"zimgit-knots_en": {
+		Title:       "Knots",
+		Description: "Ropework with diagrams.",
+	},
+	"zimgit-post-disaster_en": {
+		Title:       "After the disaster",
+		Description: "Shelter, sanitation, and recovery after a disaster.",
+	},
 }
 
 func Scan(contentDir string) ([]Book, error) {
@@ -40,10 +93,12 @@ func Scan(contentDir string) ([]Book, error) {
 			rel = info.Name()
 		}
 		id := zimName(info.Name())
+		title, description := titleAndDescription(info.Name())
 		books = append(books, Book{
 			ID:          id,
-			Title:       TitleFromFilename(info.Name()),
-			Description: describeFilename(info.Name()),
+			Title:       title,
+			Description: description,
+			Category:    categoryFromRel(rel),
 			Filename:    info.Name(),
 			Path:        filepath.ToSlash(rel),
 			SizeBytes:   info.Size(),
@@ -78,6 +133,26 @@ func zimName(filename string) string {
 	return base
 }
 
+func categoryFromRel(rel string) string {
+	rel = filepath.ToSlash(rel)
+	first, rest, ok := strings.Cut(rel, "/")
+	if !ok || rest == "" {
+		return "wikipedia"
+	}
+	if first == "preparedness" {
+		return "preparedness"
+	}
+	return "wikipedia"
+}
+
+func titleAndDescription(filename string) (string, string) {
+	id := zimName(filename)
+	if meta, ok := knownBooks[id]; ok {
+		return meta.Title, meta.Description
+	}
+	return TitleFromFilename(filename), describeFilename(filename)
+}
+
 func TitleFromFilename(filename string) string {
 	base := strings.TrimSuffix(filename, filepath.Ext(filename))
 	base = dateSuffix.ReplaceAllString(base, "")
@@ -89,6 +164,8 @@ func TitleFromFilename(filename string) string {
 	switch parts[0] {
 	case "wikipedia":
 		return wikipediaTitle(parts[1:])
+	case "wikibooks":
+		return "Wikibooks"
 	default:
 		return humanizeTokens(parts)
 	}
@@ -165,6 +242,22 @@ func humanizeTokens(parts []string) string {
 func describeFilename(filename string) string {
 	base := strings.ToLower(strings.TrimSuffix(filename, filepath.Ext(filename)))
 	switch {
+	case strings.Contains(base, "medicine") && strings.Contains(base, "wikipedia"):
+		return "Medical articles from English Wikipedia."
+	case strings.Contains(base, "wikibooks"):
+		return "Textbooks, manuals, and the cookbook."
+	case strings.Contains(base, "appropedia"):
+		return "Appropriate technology and growing food."
+	case strings.Contains(base, "zimgit-water"):
+		return "Finding, treating, and storing drinking water."
+	case strings.Contains(base, "zimgit-food"):
+		return "Cooking, preserving, and handling food."
+	case strings.Contains(base, "zimgit-medicine"):
+		return "Field medicine and first aid."
+	case strings.Contains(base, "zimgit-knots"):
+		return "Ropework with diagrams."
+	case strings.Contains(base, "zimgit-post-disaster"):
+		return "Shelter, sanitation, and recovery after a disaster."
 	case strings.Contains(base, "mini"):
 		return "Article introductions and infoboxes."
 	case strings.Contains(base, "nopic"):

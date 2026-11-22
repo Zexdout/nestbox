@@ -58,6 +58,14 @@ Wikipedia snapshots live in:
 They are ZIM files from the Kiwix project. Add more .zim
 files there, then start Nestbox again.
 
+Preparedness libraries live in:
+
+  content/preparedness/
+
+Wikipedia Medicine, Wikibooks (including the cookbook),
+Appropedia, and the water / food / disaster packs go here.
+Add more .zim files, then start Nestbox again.
+
 Offline maps live in:
 
   content/maps/
@@ -70,8 +78,9 @@ files, then start Nestbox again.
 LICENSES
 --------------------------------------------------
 
-Wikipedia content is available under the Creative Commons
-Attribution-ShareAlike license. See licenses/.
+Wikipedia, Wikibooks, and Appropedia are available under
+the Creative Commons Attribution-ShareAlike license. See
+licenses/.
 
 Map data is © OpenStreetMap contributors, ODbL. See licenses/.
 
@@ -91,7 +100,8 @@ Browser does not open
   Open http://127.0.0.1:4780 yourself.
 
 Empty library
-  Put .zim files in content/wikipedia and restart.
+  Put .zim files in content/wikipedia or
+  content/preparedness and restart.
 
 Port already in use
   Edit config/nestbox.json and change "port", then restart.

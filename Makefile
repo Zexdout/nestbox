@@ -3,7 +3,7 @@ ifeq ($(wildcard $(GO)),)
 GO := go
 endif
 
-.PHONY: all setup web nestbox test dist fetch-kiwix fetch-zim fetch-maps run
+.PHONY: all setup web nestbox test dist fetch-kiwix fetch-zim fetch-maps fetch-preparedness run
 
 all: nestbox
 
@@ -29,6 +29,9 @@ fetch-zim:
 
 fetch-maps:
 	./scripts/fetch-maps.sh
+
+fetch-preparedness:
+	./scripts/fetch-preparedness.sh
 
 run: nestbox
 	./bin/Nestbox
