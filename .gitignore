@@ -1,0 +1,20 @@
+# Build outputs
+/bin/
+/dist-usb/
+/cmd/nestbox/dist/assets/
+
+# Node
+/web/node_modules/
+/web/dist/
+
+# Content and vendored binaries (fetched by scripts)
+*.zim
+/app/services/kiwix/**
+!/app/services/kiwix/.gitkeep
+!/app/services/kiwix/**/.gitkeep
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

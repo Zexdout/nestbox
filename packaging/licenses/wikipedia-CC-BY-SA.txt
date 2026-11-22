@@ -1,0 +1,12 @@
+Wikipedia and other Wikimedia content included as ZIM files on this
+drive is available under the Creative Commons Attribution-ShareAlike
+License (CC BY-SA).
+
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Offline snapshots are produced by the Kiwix project:
+https://www.kiwix.org/
+https://download.kiwix.org/zim/
+
+Attribution: Wikipedia, The Free Encyclopedia, and the volunteer
+contributors of the Wikimedia projects.

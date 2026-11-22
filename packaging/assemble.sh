@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GO="${GO:-$HOME/sdk/go/bin/go}"
+if [[ ! -x "$GO" ]]; then
+  GO="$(command -v go)"
+fi
+DIST="$ROOT/dist-usb/NESTBOX"
+
+if [[ ! -d "$ROOT/cmd/nestbox/dist" ]]; then
+  echo "UI is not built. Run make web first." >&2
+  exit 1
+fi
+
+mkdir -p "$ROOT/bin"
+echo "Building Nestbox binaries…"
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 "$GO" build -o "$ROOT/bin/Nestbox-arm64" "$ROOT/cmd/nestbox"
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox-amd64" "$ROOT/cmd/nestbox"
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 "$GO" build -o "$ROOT/bin/Nestbox.exe" "$ROOT/cmd/nestbox"
+
+rm -rf "$ROOT/dist-usb"
+mkdir -p "$DIST/app/services/kiwix" \
+  "$DIST/content/wikipedia" \
+  "$DIST/config" \
+  "$DIST/licenses"
+
+if command -v lipo >/dev/null 2>&1; then
+  lipo -create -output "$DIST/Nestbox" "$ROOT/bin/Nestbox-arm64" "$ROOT/bin/Nestbox-amd64"
+else
+  cp "$ROOT/bin/Nestbox-arm64" "$DIST/Nestbox"
+  cp "$ROOT/bin/Nestbox-amd64" "$DIST/Nestbox-amd64"
+fi
+chmod +x "$DIST/Nestbox"
+cp "$ROOT/bin/Nestbox.exe" "$DIST/Nestbox.exe"
+cp "$ROOT/packaging/Start-Nestbox.command" "$DIST/Start-Nestbox.command"
+chmod +x "$DIST/Start-Nestbox.command"
+cp "$ROOT/packaging/README.txt" "$DIST/README.txt"
+cp "$ROOT/config/nestbox.json" "$DIST/config/nestbox.json"
+
+copy_kiwix() {
+  local src="$1"
+  local dst="$2"
+  if [[ -e "$src" ]]; then
+    mkdir -p "$(dirname "$dst")"
+    cp -R "$src" "$dst"
+  fi
+}
+
+copy_kiwix "$ROOT/app/services/kiwix/darwin-arm64" "$DIST/app/services/kiwix/darwin-arm64"
+copy_kiwix "$ROOT/app/services/kiwix/darwin-amd64" "$DIST/app/services/kiwix/darwin-amd64"
+copy_kiwix "$ROOT/app/services/kiwix/windows-amd64" "$DIST/app/services/kiwix/windows-amd64"
+
+if compgen -G "$ROOT/content/wikipedia/*.zim" > /dev/null; then
+  cp "$ROOT/content/wikipedia/"*.zim "$DIST/content/wikipedia/"
+else
+  echo "Warning: no ZIM files in content/wikipedia" >&2
+fi
+
+if [[ -d "$ROOT/licenses" ]]; then
+  cp "$ROOT/licenses/"* "$DIST/licenses/" 2>/dev/null || true
+fi
+cp "$ROOT/packaging/licenses/"* "$DIST/licenses/" 2>/dev/null || true
+
+echo "USB payload assembled at $DIST"
+echo "Copy that folder to an exFAT SSD, then launch Nestbox."

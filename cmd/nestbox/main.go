@@ -1,0 +1,140 @@
+package main
+
+import (
+	"context"
+	"embed"
+	"fmt"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
+	"time"
+
+	"nestbox/internal/browser"
+	"nestbox/internal/catalog"
+	"nestbox/internal/config"
+	"nestbox/internal/kiwix"
+	"nestbox/internal/paths"
+	"nestbox/internal/server"
+)
+
+//go:embed all:dist
+var distFS embed.FS
+
+func main() {
+	server.LogToStdout()
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	root, err := paths.FindRoot()
+	if err != nil {
+		return err
+	}
+	cfg, err := config.Load(root)
+	if err != nil {
+		return err
+	}
+
+	ui, err := fs.Sub(distFS, "dist")
+	if err != nil {
+		return fmt.Errorf("embedded UI: %w", err)
+	}
+
+	books, err := catalog.Scan(cfg.ContentDir)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("\n  Nestbox — Plug in. Open. Know.\n")
+	fmt.Printf("  Root: %s\n", root)
+	fmt.Printf("  Library: %s\n", cfg.PublicURL())
+	fmt.Printf("  This computer only. No internet required.\n\n")
+
+	var kx *kiwix.Process
+	bin := paths.KiwixBinary(root)
+	zimFiles := catalog.ZIMPaths(books, cfg.ContentDir)
+	if len(zimFiles) == 0 {
+		log.Printf("no ZIM files in %s — Wikipedia reader will be unavailable until you add some", cfg.ContentDir)
+	} else if _, err := os.Stat(bin); err != nil {
+		log.Printf("kiwix-serve not found at %s — run scripts/fetch-kiwix.sh", bin)
+	} else {
+		kx, err = kiwix.Start(bin, zimFiles, os.Getpid())
+		if err != nil {
+			log.Printf("kiwix-serve failed: %v", err)
+		} else {
+			log.Printf("kiwix-serve attached on 127.0.0.1:%d (%d libraries)", kx.Port, len(zimFiles))
+		}
+	}
+
+	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSignals()
+
+	var once sync.Once
+	shutdown := func() {
+		once.Do(func() {
+			stopSignals()
+		})
+	}
+
+	srv := server.New(cfg, ui, books, kx, shutdown)
+
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- srv.ListenAndServe()
+	}()
+
+	select {
+	case err := <-errCh:
+		_ = stopKiwix(kx)
+		if err == nil || err == http.ErrServerClosed {
+			return nil
+		}
+		return err
+	case <-time.After(150 * time.Millisecond):
+	}
+
+	if cfg.OpenBrowser {
+		if err := browser.Open(cfg.PublicURL()); err != nil {
+			log.Printf("could not open browser: %v — open %s yourself", err, cfg.PublicURL())
+		}
+	}
+	log.Printf("shut down from the browser, or press Ctrl+C")
+
+	select {
+	case err := <-errCh:
+		_ = stopKiwix(kx)
+		if err == nil || err == http.ErrServerClosed {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+	}
+
+	log.Printf("shutting down")
+	shctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(shctx)
+	_ = stopKiwix(kx)
+	select {
+	case err := <-errCh:
+		if err == nil || err == http.ErrServerClosed {
+			return nil
+		}
+		return err
+	case <-time.After(2 * time.Second):
+		return nil
+	}
+}
+
+func stopKiwix(kx *kiwix.Process) error {
+	if kx == nil {
+		return nil
+	}
+	return kx.Stop()
+}
