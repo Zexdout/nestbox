@@ -11,9 +11,12 @@
 # Content and vendored binaries (fetched by scripts)
 *.zim
 *.pmtiles
+/content/media/
 /app/services/kiwix/**
 !/app/services/kiwix/.gitkeep
 !/app/services/kiwix/**/.gitkeep
+
+.venv/
 
 # OS / editor
 .DS_Store

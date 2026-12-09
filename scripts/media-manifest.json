@@ -1,0 +1,211 @@
+{
+  "literature": [
+    {
+      "file": "gutenberg_en_lcc-pn_2026-03.zim",
+      "title": "Literature in general",
+      "description": "Essays, drama, and literary criticism from Project Gutenberg."
+    },
+    {
+      "file": "gutenberg_en_lcc-pq_2026-03.zim",
+      "title": "French, Italian, Spanish, and Portuguese literature",
+      "description": "Public-domain literature in French, Italian, Spanish, and Portuguese, from Project Gutenberg."
+    },
+    {
+      "file": "gutenberg_en_lcc-pr_2026-03.zim",
+      "title": "English literature",
+      "description": "Public-domain English literature from Project Gutenberg."
+    },
+    {
+      "file": "gutenberg_en_lcc-ps_2026-03.zim",
+      "title": "American literature",
+      "description": "Public-domain American literature from Project Gutenberg."
+    },
+    {
+      "file": "gutenberg_en_lcc-pt_2026-03.zim",
+      "title": "German, Dutch, and Scandinavian literature",
+      "description": "Public-domain literature in German, Dutch, and Scandinavian languages, from Project Gutenberg."
+    },
+    {
+      "file": "gutenberg_en_lcc-pz_2026-03.zim",
+      "title": "Fiction",
+      "description": "Public-domain fiction and stories for young readers from Project Gutenberg."
+    }
+  ],
+  "archive": [
+    {
+      "identifier": "MusopenCollectionAsFlac",
+      "kind": "music",
+      "collection": "Musopen collection",
+      "select": "audio"
+    },
+    {
+      "identifier": "musopen-chopin",
+      "kind": "music",
+      "collection": "Chopin",
+      "creator": "Frédéric Chopin",
+      "select": "audio"
+    },
+    {
+      "identifier": "le-voyage-dans-la-lune-1902-georges-melies",
+      "kind": "movie",
+      "title": "A Trip to the Moon",
+      "creator": "Georges Méliès",
+      "year": "1902",
+      "select": "video-one"
+    },
+    {
+      "identifier": "DasKabinettdesDoktorCaligariTheCabinetofDrCaligari",
+      "kind": "movie",
+      "title": "The Cabinet of Dr. Caligari",
+      "creator": "Robert Wiene",
+      "year": "1920",
+      "select": "video-one"
+    },
+    {
+      "identifier": "Nosferatu1922",
+      "kind": "movie",
+      "title": "Nosferatu",
+      "creator": "F. W. Murnau",
+      "year": "1922",
+      "select": "video-one"
+    },
+    {
+      "identifier": "safety-last-final_202506",
+      "kind": "movie",
+      "title": "Safety Last!",
+      "creator": "Harold Lloyd",
+      "year": "1923",
+      "select": "video-one"
+    },
+    {
+      "identifier": "sherlockjr1924_201909",
+      "kind": "movie",
+      "title": "Sherlock Jr.",
+      "creator": "Buster Keaton",
+      "year": "1924",
+      "select": "video-one"
+    },
+    {
+      "identifier": "ThePhantomoftheOpera",
+      "kind": "movie",
+      "title": "The Phantom of the Opera",
+      "creator": "Rupert Julian",
+      "year": "1925",
+      "select": "video-one"
+    },
+    {
+      "identifier": "TheGeneral",
+      "kind": "movie",
+      "title": "The General",
+      "creator": "Buster Keaton",
+      "year": "1926",
+      "select": "video-one"
+    },
+    {
+      "identifier": "metropolis-1927-english-titles",
+      "kind": "movie",
+      "title": "Metropolis",
+      "creator": "Fritz Lang",
+      "year": "1927",
+      "select": "video-one"
+    },
+    {
+      "identifier": "SteamboatBillJr",
+      "kind": "movie",
+      "title": "Steamboat Bill, Jr.",
+      "creator": "Buster Keaton",
+      "year": "1928",
+      "select": "video-one"
+    },
+    {
+      "identifier": "reefer_madness1938",
+      "kind": "movie",
+      "title": "Reefer Madness",
+      "creator": "Louis J. Gasnier",
+      "year": "1936",
+      "select": "video-one"
+    },
+    {
+      "identifier": "his_girl_friday",
+      "kind": "movie",
+      "title": "His Girl Friday",
+      "creator": "Howard Hawks",
+      "year": "1940",
+      "select": "video-one"
+    },
+    {
+      "identifier": "Detour",
+      "kind": "movie",
+      "title": "Detour",
+      "creator": "Edgar G. Ulmer",
+      "year": "1945",
+      "select": "video-one"
+    },
+    {
+      "identifier": "plan-9-from-outer-space",
+      "kind": "movie",
+      "title": "Plan 9 from Outer Space",
+      "creator": "Ed Wood",
+      "year": "1959",
+      "select": "video-one"
+    },
+    {
+      "identifier": "TheLittleShopOfHorrors1960",
+      "kind": "movie",
+      "title": "The Little Shop of Horrors",
+      "creator": "Roger Corman",
+      "year": "1960",
+      "select": "video-one"
+    },
+    {
+      "identifier": "CarnivalofSouls",
+      "kind": "movie",
+      "title": "Carnival of Souls",
+      "creator": "Herk Harvey",
+      "year": "1962",
+      "select": "video-one"
+    },
+    {
+      "identifier": "charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie",
+      "kind": "movie",
+      "title": "Charade",
+      "creator": "Stanley Donen",
+      "year": "1963",
+      "select": "video-one"
+    },
+    {
+      "identifier": "PhantasmagoriaTheater-NightOfTheLivingDead1968321",
+      "kind": "movie",
+      "title": "Night of the Living Dead",
+      "creator": "George A. Romero",
+      "year": "1968",
+      "select": "video-one"
+    },
+    {
+      "identifier": "life-with-elizabeth",
+      "kind": "television",
+      "collection": "Life with Elizabeth",
+      "creator": "Betty White",
+      "year": "1953",
+      "select": "video-all"
+    },
+    {
+      "identifier": "CrashoftheMoons",
+      "kind": "television",
+      "collection": "Rocky Jones, Space Ranger",
+      "title": "Crash of the Moons",
+      "creator": "Hollingsworth Morse",
+      "year": "1954",
+      "select": "video-one"
+    },
+    {
+      "identifier": "MenacefromOuterSpace",
+      "kind": "television",
+      "collection": "Rocky Jones, Space Ranger",
+      "title": "Menace from Outer Space",
+      "creator": "Hollingsworth Morse",
+      "year": "1956",
+      "select": "video-one"
+    }
+  ]
+}

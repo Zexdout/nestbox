@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       "/api": "http://127.0.0.1:4780",
       "/wiki": "http://127.0.0.1:4780",
+      "/media": "http://127.0.0.1:4780",
     },
   },
   build: {

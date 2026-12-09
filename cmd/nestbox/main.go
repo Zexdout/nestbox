@@ -54,6 +54,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	media, err := catalog.ScanMedia(cfg.ContentDir)
+	if err != nil {
+		return err
+	}
 
 	fmt.Printf("\n  Nestbox — Plug in. Open. Know.\n")
 	fmt.Printf("  Root: %s\n", root)
@@ -89,7 +93,10 @@ func run() error {
 	if len(maps) > 0 {
 		log.Printf("maps: %d region%s", len(maps), mapPlural(len(maps)))
 	}
-	srv := server.New(cfg, ui, books, maps, kx, shutdown)
+	if len(media) > 0 {
+		log.Printf("public domain: %d collection%s", len(media), mapPlural(len(media)))
+	}
+	srv := server.New(cfg, ui, books, maps, media, kx, shutdown)
 
 	errCh := make(chan error, 1)
 	go func() {

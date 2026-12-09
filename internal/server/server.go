@@ -24,18 +24,22 @@ import (
 )
 
 type Server struct {
-	cfg    config.Config
-	ui     fs.FS
-	books  []catalog.Book
-	maps   []catalog.Map
-	kiwix  *kiwix.Process
-	http   *http.Server
-	mu     sync.RWMutex
-	stop   func()
+	cfg   config.Config
+	ui    fs.FS
+	books []catalog.Book
+	maps  []catalog.Map
+	media []catalog.MediaGroup
+	kiwix *kiwix.Process
+	http  *http.Server
+	mu    sync.RWMutex
+	stop  func()
 }
 
-func New(cfg config.Config, ui fs.FS, books []catalog.Book, maps []catalog.Map, kx *kiwix.Process, stop func()) *Server {
-	return &Server{cfg: cfg, ui: ui, books: books, maps: maps, kiwix: kx, stop: stop}
+func New(cfg config.Config, ui fs.FS, books []catalog.Book, maps []catalog.Map, media []catalog.MediaGroup, kx *kiwix.Process, stop func()) *Server {
+	if media == nil {
+		media = []catalog.MediaGroup{}
+	}
+	return &Server{cfg: cfg, ui: ui, books: books, maps: maps, media: media, kiwix: kx, stop: stop}
 }
 
 func (s *Server) SetKiwix(kx *kiwix.Process) {
@@ -57,6 +61,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/search", s.handleSearch)
 	mux.HandleFunc("POST /api/shutdown", s.handleShutdown)
 	mux.HandleFunc("GET /maps/{file}", s.handleMapFile)
+	mux.HandleFunc("GET /media/{file...}", s.handleMediaFile)
 
 	if s.kiwix != nil {
 		target, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", s.kiwix.Port))
@@ -106,6 +111,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"kiwix":   s.kiwix != nil && s.kiwix.Alive(),
 		"books":   len(s.books),
 		"maps":    len(s.maps),
+		"media":   len(s.media),
 		"offline": true,
 	})
 }
@@ -116,6 +122,7 @@ func (s *Server) handleLibrary(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"books": s.books,
 		"maps":  s.maps,
+		"media": s.media,
 	})
 }
 
@@ -145,6 +152,71 @@ func (s *Server) handleMapFile(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, name, info.ModTime(), f)
 }
 
+var mediaTypes = map[string]string{
+	".mp3":  "audio/mpeg",
+	".flac": "audio/flac",
+	".m4a":  "audio/mp4",
+	".mp4":  "video/mp4",
+	".m4v":  "video/mp4",
+	".webm": "video/webm",
+	".ogv":  "video/ogg",
+	".pdf":  "application/pdf",
+}
+
+func (s *Server) handleMediaFile(w http.ResponseWriter, r *http.Request) {
+	rel := path.Clean("/" + r.PathValue("file"))
+	rel = strings.TrimPrefix(rel, "/")
+	if rel == "" || rel == "." || strings.HasPrefix(rel, "../") || strings.Contains(rel, "/../") {
+		http.NotFound(w, r)
+		return
+	}
+	mimeType, ok := mediaTypes[strings.ToLower(path.Ext(rel))]
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	root := filepath.Join(s.cfg.ContentDir, "media")
+	full := filepath.Join(root, filepath.FromSlash(rel))
+	rootResolved, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	resolved, err := filepath.EvalSymlinks(full)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	back, err := filepath.Rel(rootResolved, resolved)
+	if err != nil || back == ".." || strings.HasPrefix(back, ".."+string(filepath.Separator)) {
+		http.NotFound(w, r)
+		return
+	}
+	f, err := os.Open(resolved)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil || info.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", mimeType)
+	http.ServeContent(w, r, path.Base(rel), info.ModTime(), f)
+}
+
+type hit struct {
+	Title      string `json:"title"`
+	BookID     string `json:"bookId"`
+	BookTitle  string `json:"bookTitle"`
+	Path       string `json:"path"`
+	Kind       string `json:"kind"`
+	ViewerURL  string `json:"viewerURL"`
+	ContentURL string `json:"contentURL"`
+}
+
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	bookID := strings.TrimSpace(r.URL.Query().Get("book"))
@@ -156,9 +228,19 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	kx := s.kiwix
 	books := s.books
+	media := s.media
 	s.mu.RUnlock()
+
+	var hits []hit
+	if bookID == "" {
+		hits = append(hits, mediaHits(media, q)...)
+	}
 	if kx == nil {
-		http.Error(w, "reader is not running", http.StatusServiceUnavailable)
+		if len(hits) == 0 {
+			http.Error(w, "reader is not running", http.StatusServiceUnavailable)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"hits": hits})
 		return
 	}
 
@@ -174,18 +256,8 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		targets = books
 	}
 
-	type hit struct {
-		Title      string `json:"title"`
-		BookID     string `json:"bookId"`
-		BookTitle  string `json:"bookTitle"`
-		Path       string `json:"path"`
-		Kind       string `json:"kind"`
-		ViewerURL  string `json:"viewerURL"`
-		ContentURL string `json:"contentURL"`
-	}
-
-	var hits []hit
 	seen := map[string]bool{}
+	zimHits := 0
 	for _, b := range targets {
 		suggestions, err := kx.Suggest(b.ID, q, 20)
 		if err != nil {
@@ -218,8 +290,9 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 				ViewerURL:  viewer,
 				ContentURL: content,
 			})
+			zimHits++
 		}
-		if len(hits) < 5 {
+		if zimHits < 5 {
 			extra, err := kx.SearchXML(b.ID, q)
 			if err != nil {
 				log.Printf("search %s: %v", b.ID, err)
@@ -245,6 +318,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 					ViewerURL:  viewer,
 					ContentURL: "/wiki/content/" + b.ID + "/" + pathInZim,
 				})
+				zimHits++
 			}
 		}
 	}
@@ -252,6 +326,32 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		hits = []hit{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"hits": hits})
+}
+
+func mediaHits(groups []catalog.MediaGroup, q string) []hit {
+	needle := strings.ToLower(q)
+	var hits []hit
+	for _, group := range groups {
+		for _, item := range group.Items {
+			hay := strings.ToLower(item.Title + " " + item.Creator + " " + item.Collection + " " + group.Title)
+			if !strings.Contains(hay, needle) {
+				continue
+			}
+			hits = append(hits, hit{
+				Title:      item.Title,
+				BookID:     group.ID,
+				BookTitle:  group.Title,
+				Path:       item.Path,
+				Kind:       "media",
+				ViewerURL:  item.MediaURL,
+				ContentURL: item.MediaURL,
+			})
+			if len(hits) >= 30 {
+				return hits
+			}
+		}
+	}
+	return hits
 }
 
 func (s *Server) handleShutdown(w http.ResponseWriter, r *http.Request) {

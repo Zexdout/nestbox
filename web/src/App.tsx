@@ -3,6 +3,7 @@ import {
   Book,
   Health,
   MapItem,
+  MediaGroup,
   SearchHit,
   formatBytes,
   getHealth,
@@ -11,15 +12,19 @@ import {
   shutdown,
 } from "./api";
 import MapView from "./MapView";
+import MediaView from "./MediaView";
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [maps, setMaps] = useState<MapItem[]>([]);
+  const [media, setMedia] = useState<MediaGroup[]>([]);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [readerURL, setReaderURL] = useState<string | null>(null);
   const [activeMap, setActiveMap] = useState<MapItem | null>(null);
+  const [activeMedia, setActiveMedia] = useState<MediaGroup | null>(null);
+  const [activeMediaPath, setActiveMediaPath] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
@@ -35,6 +40,7 @@ export default function App() {
         setHealth(h);
         setBooks(lib.books);
         setMaps(lib.maps);
+        setMedia(lib.media);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Could not load Nestbox.");
       }
@@ -66,18 +72,36 @@ export default function App() {
   function openBook(book: Book) {
     setActiveId(book.id);
     setActiveMap(null);
+    setActiveMedia(null);
     setReaderURL(book.viewerURL);
   }
 
   function openMap(item: MapItem) {
     setActiveId(item.id);
     setReaderURL(null);
+    setActiveMedia(null);
     setActiveMap(item);
   }
 
+  function openMedia(group: MediaGroup, path?: string) {
+    setActiveId(group.id);
+    setActiveMap(null);
+    setReaderURL(null);
+    setActiveMedia(group);
+    setActiveMediaPath(path ?? group.items[0]?.path ?? null);
+  }
+
   function openHit(hit: SearchHit) {
+    if (hit.kind === "media") {
+      const group = media.find((item) => item.id === hit.bookId);
+      if (group) {
+        openMedia(group, hit.path);
+        return;
+      }
+    }
     setActiveId(hit.viewerURL);
     setActiveMap(null);
+    setActiveMedia(null);
     setReaderURL(hit.contentURL || hit.viewerURL);
   }
 
@@ -99,13 +123,21 @@ export default function App() {
   }, [health]);
 
   const wikipedia = useMemo(
-    () => books.filter((book) => book.category !== "preparedness"),
+    () => books.filter((book) => book.category !== "preparedness" && book.category !== "literature"),
     [books],
   );
   const preparedness = useMemo(
     () => books.filter((book) => book.category === "preparedness"),
     [books],
   );
+  const literature = useMemo(
+    () => books.filter((book) => book.category === "literature"),
+    [books],
+  );
+  const music = useMemo(() => media.filter((group) => group.kind === "music"), [media]);
+  const movies = useMemo(() => media.filter((group) => group.kind === "movie"), [media]);
+  const television = useMemo(() => media.filter((group) => group.kind === "television"), [media]);
+  const sheetMusic = useMemo(() => media.filter((group) => group.kind === "sheet-music"), [media]);
 
   if (stopped) {
     return (
@@ -166,7 +198,7 @@ export default function App() {
                 Back to the collection
               </button>
               {hits.length === 0 ? (
-                <p className="empty">No matching articles in the local library.</p>
+                <p className="empty">No matches in the local library.</p>
               ) : (
                 <div className="cards">
                   {hits.map((hit) => (
@@ -233,6 +265,60 @@ export default function App() {
                 </div>
               )}
 
+              <h2 className="section-heading">Public domain</h2>
+              <h3 className="subhead">Literature</h3>
+              {literature.length === 0 ? (
+                <p className="empty">
+                  No literature yet. Run make fetch-media, or place Gutenberg .zim files in
+                  content/media/literature, then start Nestbox again.
+                </p>
+              ) : (
+                <div className="cards">
+                  {literature.map((book) => (
+                    <button
+                      key={book.id}
+                      className={activeId === book.id ? "card active" : "card"}
+                      type="button"
+                      onClick={() => openBook(book)}
+                    >
+                      <p className="card-title">{book.title}</p>
+                      <p className="muted">
+                        {book.description} · {formatBytes(book.sizeBytes)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <h3 className="subhead">Music</h3>
+              <MediaShelf
+                groups={music}
+                activeId={activeId}
+                empty="No recordings yet. Place audio files in content/media/music, then start Nestbox again."
+                onOpen={openMedia}
+              />
+              <h3 className="subhead">Movies</h3>
+              <MediaShelf
+                groups={movies}
+                activeId={activeId}
+                empty="No films yet. Place video files in content/media/movies, then start Nestbox again."
+                onOpen={openMedia}
+              />
+              <h3 className="subhead">Television</h3>
+              <MediaShelf
+                groups={television}
+                activeId={activeId}
+                empty="No television yet. Place episodes in content/media/television, then start Nestbox again."
+                onOpen={openMedia}
+              />
+              <h3 className="subhead">Sheet music</h3>
+              <MediaShelf
+                groups={sheetMusic}
+                activeId={activeId}
+                empty="No sheet music yet. Place PDF scores in content/media/sheet-music, then start Nestbox again."
+                onOpen={openMedia}
+              />
+
               <h2 className="section-heading">Maps</h2>
               {maps.length === 0 ? (
                 <p className="empty">
@@ -263,6 +349,8 @@ export default function App() {
         <section className="reader" aria-label="Reader">
           {activeMap ? (
             <MapView key={activeMap.id} map={activeMap} />
+          ) : activeMedia ? (
+            <MediaView key={activeMedia.id} group={activeMedia} activePath={activeMediaPath} />
           ) : readerURL ? (
             <iframe key={readerURL} title="Offline reader" src={readerURL} />
           ) : (
@@ -276,10 +364,45 @@ export default function App() {
       </div>
 
       <footer className="colophon">
-        Wikipedia, Wikibooks, and Appropedia are CC BY-SA. Maps are © OpenStreetMap contributors
-        (ODbL), tiles by Protomaps.
-        Nestbox stays on this computer.
+        Public-domain literature is from Project Gutenberg. Recordings are from Musopen. Sheet
+        music is from the Mutopia Project. Films and television are public-domain copies from the
+        Internet Archive; some are still copyrighted outside the United States. Wikipedia,
+        Wikibooks, and Appropedia are CC BY-SA. Maps are © OpenStreetMap contributors (ODbL), tiles
+        by Protomaps. Nestbox stays on this computer.
       </footer>
+    </div>
+  );
+}
+
+function MediaShelf({
+  groups,
+  activeId,
+  empty,
+  onOpen,
+}: {
+  groups: MediaGroup[];
+  activeId: string | null;
+  empty: string;
+  onOpen: (group: MediaGroup) => void;
+}) {
+  if (groups.length === 0) {
+    return <p className="empty">{empty}</p>;
+  }
+  return (
+    <div className="cards">
+      {groups.map((group) => (
+        <button
+          key={group.id}
+          className={activeId === group.id ? "card active" : "card"}
+          type="button"
+          onClick={() => onOpen(group)}
+        >
+          <p className="card-title">{group.title}</p>
+          <p className="muted">
+            {group.description} · {formatBytes(group.sizeBytes)}
+          </p>
+        </button>
+      ))}
     </div>
   );
 }

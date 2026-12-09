@@ -27,6 +27,10 @@ type knownBook struct {
 }
 
 var knownBooks = map[string]knownBook{
+	"wikipedia_en_selection_maxi": {
+		Title:       "Wikipedia selection",
+		Description: "Important knowledge, survival, and fun from English Wikipedia, with pictures.",
+	},
 	"wikipedia_en_medicine_maxi": {
 		Title:       "Wikipedia Medicine",
 		Description: "Medical articles from English Wikipedia.",
@@ -70,6 +74,30 @@ var knownBooks = map[string]knownBook{
 	"zimgit-post-disaster_en": {
 		Title:       "After the disaster",
 		Description: "Shelter, sanitation, and recovery after a disaster.",
+	},
+	"gutenberg_en_lcc-pn": {
+		Title:       "Literature in general",
+		Description: "Essays, drama, and literary criticism from Project Gutenberg.",
+	},
+	"gutenberg_en_lcc-pq": {
+		Title:       "French, Italian, Spanish, and Portuguese literature",
+		Description: "Public-domain literature in French, Italian, Spanish, and Portuguese, from Project Gutenberg.",
+	},
+	"gutenberg_en_lcc-pr": {
+		Title:       "English literature",
+		Description: "Public-domain English literature from Project Gutenberg.",
+	},
+	"gutenberg_en_lcc-ps": {
+		Title:       "American literature",
+		Description: "Public-domain American literature from Project Gutenberg.",
+	},
+	"gutenberg_en_lcc-pt": {
+		Title:       "German, Dutch, and Scandinavian literature",
+		Description: "Public-domain literature in German, Dutch, and Scandinavian languages, from Project Gutenberg.",
+	},
+	"gutenberg_en_lcc-pz": {
+		Title:       "Fiction",
+		Description: "Public-domain fiction and stories for young readers from Project Gutenberg.",
 	},
 }
 
@@ -141,6 +169,12 @@ func categoryFromRel(rel string) string {
 	}
 	if first == "preparedness" {
 		return "preparedness"
+	}
+	if first == "media" {
+		second, _, _ := strings.Cut(rest, "/")
+		if second == "literature" || rest == "literature" {
+			return "literature"
+		}
 	}
 	return "wikipedia"
 }

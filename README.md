@@ -10,7 +10,7 @@ It listens only on `127.0.0.1`. Nothing is shared with the rest of the network.
 
 ## Run from source
 
-You need Go 1.22+, Node.js, and curl.
+You need Go 1.22+, Node.js, and curl. `make fetch-media` also needs Python 3.
 
 ```bash
 make setup
@@ -27,6 +27,14 @@ make fetch-preparedness
 
 Then start Nestbox again so the new ZIM files show up.
 
+Public-domain literature, music, films, television, and sheet music are a separate download, about 80 GB:
+
+```bash
+make fetch-media
+```
+
+That fetches six Project Gutenberg literature libraries, the Musopen collection and a Chopin set, 17 public-domain films, Life with Elizabeth, and two Rocky Jones features, plus Mutopia scores marked Public Domain. An Archive item is skipped unless its metadata says it is public domain, which is why the unlabeled full Rocky Jones episode upload is not included. Some of the films are still copyrighted outside the United States. Start Nestbox again after the download.
+
 ### Make targets
 
 | Target | What it does |
@@ -35,6 +43,7 @@ Then start Nestbox again so the new ZIM files show up.
 | `make run` | Build the UI and start Nestbox |
 | `make test` | Go tests |
 | `make fetch-preparedness` | Medicine, Wikibooks, Appropedia, and the small survival packs |
+| `make fetch-media` | Public-domain literature, music, films, television, and sheet music |
 | `make dist` | USB payload in `dist-usb/NESTBOX` |
 
 Oregon maps need the [pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases). `fetch-maps` looks for it at `$HOME/sdk/pmtiles/pmtiles`, or set `PMTILES_BIN`.
@@ -50,23 +59,31 @@ Drop files in these folders and restart Nestbox.
 | `content/wikipedia/` | `.zim` | Wikipedia snapshots from [Kiwix](https://download.kiwix.org/zim/wikipedia/) |
 | `content/preparedness/` | `.zim` | Wikipedia Medicine, Wikibooks, Appropedia, water / food / disaster packs |
 | `content/maps/` | `.pmtiles` | Offline map regions. Oregon ships as `oregon.pmtiles` |
+| `content/media/literature/` | `.zim` | Project Gutenberg literature |
+| `content/media/music/` | audio | Public-domain recordings |
+| `content/media/movies/` | video | Public-domain films |
+| `content/media/television/` | video | Public-domain television |
+| `content/media/sheet-music/` | `.pdf` | Public-domain sheet music |
 
 Search in the portal hits every ZIM at once. Opening a card still uses the kiwix reader; maps open in the built-in MapLibre view.
 
 ## USB drive
 
-Build a copy you can copy onto a stick:
+A 128 GB stick formatted as **exFAT** holds this library. FAT32 cannot hold the preparedness files larger than 4 GB. Plugging the stick in does not start Nestbox. macOS and Windows both refuse to run a program from a flash drive on insert.
+
+The Wikipedia shelf on the stick is a pictured selection of about 15 GB: important knowledge, survival, and fun. The preparedness shelf, Oregon map, films, and music stay alongside it. Build the launchers, then copy them and the library onto the stick:
 
 ```bash
 make dist
+make copy-drive VOLUME=/Volumes/Nestbox
 ```
 
-Copy `dist-usb/NESTBOX` onto an external SSD formatted as **exFAT**. FAT32 cannot hold Wikipedia files larger than 4 GB. A 1 TB or 2 TB drive is the right size for a full library.
+`make dist` does not copy the library into `dist-usb`. `copy-drive` puts the launchers at the root of the stick and the library in `content/`. It refuses to write to `/` or to this repo.
 
-On the drive:
+On the stick:
 
 - **Windows:** double-click `Nestbox.exe`
-- **macOS:** double-click `Start-Nestbox.command`, or run `Nestbox` directly
+- **macOS:** double-click `Start-Nestbox.command`
 
 The first launch may need SmartScreen or Gatekeeper approval. End-user steps, stop instructions, and troubleshooting are in [`packaging/README.txt`](packaging/README.txt). That file is copied onto the drive as `README.txt`.
 
@@ -78,7 +95,7 @@ Click **Shut Down Nestbox** in the page, wait until it says the library has stop
 cmd/nestbox/          Go entrypoint (embeds the built UI)
 internal/             catalog, kiwix launcher, localhost server
 web/                  React portal
-content/              ZIM libraries and PMTiles (not in git)
+content/              ZIM libraries, PMTiles, and public-domain media (not in git)
 app/services/kiwix/   kiwix-serve binaries (fetched, not in git)
 config/nestbox.json   bind, port, content root
 scripts/              fetch kiwix, ZIMs, maps, preparedness

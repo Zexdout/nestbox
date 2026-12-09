@@ -9,7 +9,8 @@ START
 --------------------------------------------------
 
 1. Plug this drive into a Windows or Mac computer.
-2. Open the NESTBOX folder.
+2. Open the drive. The launchers are at the top, not in a subfolder.
+   Plugging the drive in does not start Nestbox.
 
 Windows
   Double-click Nestbox.exe
@@ -18,11 +19,10 @@ Windows
 
 macOS
   Double-click Start-Nestbox.command
-  Or run the Nestbox file directly.
   The first time, macOS Gatekeeper may block it.
-  Right-click the file, choose Open, then Open again.
+  Right-click the Nestbox file, choose Open, then Open again.
   If Terminal still refuses, run:
-    xattr -dr com.apple.quarantine /Volumes/NESTBOX
+    xattr -dr com.apple.quarantine /Volumes/Nestbox
 
 3. Your browser should open to http://127.0.0.1:4780
    If it does not, type that address yourself.
@@ -43,19 +43,19 @@ You can also press Ctrl+C in the Nestbox window.
 DRIVE FORMAT
 --------------------------------------------------
 
-Use an external SSD formatted as exFAT. FAT32 cannot
-hold Wikipedia files larger than 4 GB. A 1 TB or 2 TB
-SSD is the right size for a full library.
+Use a drive formatted as exFAT. FAT32 cannot hold files
+larger than 4 GB. This library fits on a 128 GB drive.
 
 --------------------------------------------------
 CONTENT
 --------------------------------------------------
 
-Wikipedia snapshots live in:
+Wikipedia lives in:
 
   content/wikipedia/
 
-They are ZIM files from the Kiwix project. Add more .zim
+This drive carries a pictured selection of about 15 GB:
+important knowledge, survival, and fun. Add more .zim
 files there, then start Nestbox again.
 
 Preparedness libraries live in:
@@ -73,6 +73,21 @@ Offline maps live in:
 They are PMTiles files built from OpenStreetMap. Oregon
 ships as oregon.pmtiles. Add more regions as .pmtiles
 files, then start Nestbox again.
+
+Public-domain media lives in:
+
+  content/media/literature/     Project Gutenberg books (.zim)
+  content/media/music/          recordings
+  content/media/movies/         films
+  content/media/television/     television
+  content/media/sheet-music/    scores (.pdf)
+
+Literature is from Project Gutenberg. Recordings are from
+Musopen. Sheet music is from the Mutopia Project. Films
+and television are public-domain copies from the Internet
+Archive. Some of those films are still copyrighted outside
+the United States. Add more files in those folders, then
+start Nestbox again.
 
 --------------------------------------------------
 LICENSES
@@ -102,6 +117,11 @@ Browser does not open
 Empty library
   Put .zim files in content/wikipedia or
   content/preparedness and restart.
+
+Empty public-domain shelf
+  Put files in content/media and restart. Literature uses
+  .zim files. Music uses audio files. Films and television
+  use video files. Sheet music uses PDF scores.
 
 Port already in use
   Edit config/nestbox.json and change "port", then restart.

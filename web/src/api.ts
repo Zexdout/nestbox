@@ -34,12 +34,36 @@ export type Health = {
   offline: boolean;
 };
 
+export type MediaItem = {
+  id: string;
+  title: string;
+  creator?: string;
+  year?: string;
+  collection?: string;
+  kind: "music" | "movie" | "television" | "sheet-music";
+  filename: string;
+  path: string;
+  sizeBytes: number;
+  mediaURL: string;
+  source?: string;
+  rights?: string;
+};
+
+export type MediaGroup = {
+  id: string;
+  title: string;
+  kind: MediaItem["kind"];
+  description: string;
+  sizeBytes: number;
+  items: MediaItem[];
+};
+
 export type SearchHit = {
   title: string;
   bookId: string;
   bookTitle: string;
   path: string;
-  kind: "title" | "search";
+  kind: "title" | "search" | "media";
   viewerURL: string;
   contentURL: string;
 };
@@ -56,9 +80,11 @@ export async function getHealth(): Promise<Health> {
   return readJSON<Health>(await fetch("/api/health"));
 }
 
-export async function getLibrary(): Promise<{ books: Book[]; maps: MapItem[] }> {
-  const data = await readJSON<{ books: Book[]; maps: MapItem[] }>(await fetch("/api/library"));
-  return { books: data.books ?? [], maps: data.maps ?? [] };
+export async function getLibrary(): Promise<{ books: Book[]; maps: MapItem[]; media: MediaGroup[] }> {
+  const data = await readJSON<{ books: Book[]; maps: MapItem[]; media: MediaGroup[] }>(
+    await fetch("/api/library"),
+  );
+  return { books: data.books ?? [], maps: data.maps ?? [], media: data.media ?? [] };
 }
 
 export async function searchLibrary(q: string, book?: string): Promise<SearchHit[]> {

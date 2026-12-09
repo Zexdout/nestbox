@@ -290,6 +290,97 @@ a {
   font-size: 1.15rem;
 }
 
+.subhead {
+  margin: 1.1rem 0 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.media-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.media-pane.sheet {
+  padding-bottom: 0;
+}
+
+.media-pane.sheet .track-list {
+  max-height: 9rem;
+  flex: none;
+}
+
+.media-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.media-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+}
+
+.media-pane audio,
+.media-pane video {
+  width: 100%;
+  background: #14110e;
+}
+
+.media-pane video {
+  max-height: min(70vh, 40rem);
+}
+
+.media-pane iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 16rem;
+  border: 0;
+  background: white;
+}
+
+.track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.track-list button {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 0.45rem 0.65rem;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+}
+
+.track-list button.active,
+.track-list button:hover {
+  background: var(--forest);
+  color: var(--forest-ink);
+  border-color: var(--forest);
+}
+
 .stopped {
   flex: 1;
   display: flex;

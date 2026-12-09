@@ -34,6 +34,11 @@ mkdir -p "$DIST/app/services/kiwix" \
   "$DIST/content/wikipedia" \
   "$DIST/content/preparedness" \
   "$DIST/content/maps" \
+  "$DIST/content/media/literature" \
+  "$DIST/content/media/music" \
+  "$DIST/content/media/movies" \
+  "$DIST/content/media/television" \
+  "$DIST/content/media/sheet-music" \
   "$DIST/config" \
   "$DIST/licenses"
 
@@ -60,28 +65,14 @@ copy_kiwix "$ROOT/app/services/kiwix/darwin-arm64" "$DIST/app/services/kiwix/dar
 copy_kiwix "$ROOT/app/services/kiwix/darwin-amd64" "$DIST/app/services/kiwix/darwin-amd64"
 copy_kiwix "$ROOT/app/services/kiwix/windows-amd64" "$DIST/app/services/kiwix/windows-amd64"
 
-if compgen -G "$ROOT/content/wikipedia/*.zim" > /dev/null; then
-  cp "$ROOT/content/wikipedia/"*.zim "$DIST/content/wikipedia/"
-else
-  echo "Warning: no ZIM files in content/wikipedia" >&2
-fi
-
-if compgen -G "$ROOT/content/preparedness/*.zim" > /dev/null; then
-  cp "$ROOT/content/preparedness/"*.zim "$DIST/content/preparedness/"
-else
-  echo "Warning: no ZIM files in content/preparedness" >&2
-fi
-
-if compgen -G "$ROOT/content/maps/*.pmtiles" > /dev/null; then
-  cp "$ROOT/content/maps/"*.pmtiles "$DIST/content/maps/"
-else
-  echo "Warning: no PMTiles files in content/maps" >&2
-fi
+# Content stays in the repo and is copied by copy-to-drive. A 15 GB
+# library plus the Wikipedia source does not fit twice on this Mac.
+echo "Launchers assembled. Content is copied by: make copy-drive VOLUME=/Volumes/Nestbox"
 
 if [[ -d "$ROOT/licenses" ]]; then
   cp "$ROOT/licenses/"* "$DIST/licenses/" 2>/dev/null || true
 fi
 cp "$ROOT/packaging/licenses/"* "$DIST/licenses/" 2>/dev/null || true
 
-echo "USB payload assembled at $DIST"
-echo "Copy that folder to an exFAT SSD, then launch Nestbox."
+echo "USB launchers assembled at $DIST"
+echo "Copy them and the library with: make copy-drive VOLUME=/Volumes/Nestbox"

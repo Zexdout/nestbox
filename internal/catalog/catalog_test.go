@@ -24,6 +24,13 @@ func TestTitleAndDescriptionKnown(t *testing.T) {
 	if desc == "" {
 		t.Fatal("expected a description")
 	}
+	title, desc = titleAndDescription("wikipedia_en_selection_maxi.zim")
+	if title != "Wikipedia selection" {
+		t.Errorf("selection title = %q", title)
+	}
+	if desc == "" {
+		t.Fatal("expected a selection description")
+	}
 	title, _ = titleAndDescription("zimgit-food-preparation_en_2025-04.zim")
 	if title != "Food preparation" {
 		t.Errorf("food title = %q", title)
