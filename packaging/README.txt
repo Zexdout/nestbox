@@ -70,8 +70,10 @@ Offline maps live in:
 
   content/maps/
 
-They are PMTiles files built from OpenStreetMap. Oregon
-ships as oregon.pmtiles. Add more regions as .pmtiles
+They are PMTiles files built from OpenStreetMap.
+Oregon, Washington, Idaho, and California ship as
+oregon.pmtiles, washington.pmtiles, idaho.pmtiles,
+and california.pmtiles. Add more regions as .pmtiles
 files, then start Nestbox again.
 
 Public-domain media lives in:

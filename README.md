@@ -19,7 +19,7 @@ make run
 
 The browser should open [http://127.0.0.1:4780](http://127.0.0.1:4780). If it does not, open that address yourself.
 
-`make setup` downloads kiwix-serve, a small English Wikipedia sample, Oregon maps, and builds Nestbox. It does **not** download the preparedness libraries (about 8 GB). Fetch those separately when you want them:
+`make setup` downloads kiwix-serve, a small English Wikipedia sample, offline maps for Oregon, Washington, Idaho, and California, and builds Nestbox. It does **not** download the preparedness libraries (about 8 GB). Fetch those separately when you want them:
 
 ```bash
 make fetch-preparedness
@@ -39,14 +39,14 @@ That fetches six Project Gutenberg literature libraries, the Musopen collection 
 
 | Target | What it does |
 | --- | --- |
-| `make setup` | kiwix-serve, Wikipedia sample, Oregon map, Nestbox binary |
+| `make setup` | kiwix-serve, Wikipedia sample, state maps, Nestbox binary |
 | `make run` | Build the UI and start Nestbox |
 | `make test` | Go tests |
 | `make fetch-preparedness` | Medicine, Wikibooks, Appropedia, and the small survival packs |
 | `make fetch-media` | Public-domain literature, music, films, television, and sheet music |
 | `make dist` | USB payload in `dist-usb/NESTBOX` |
 
-Oregon maps need the [pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases). `fetch-maps` looks for it at `$HOME/sdk/pmtiles/pmtiles`, or set `PMTILES_BIN`.
+State maps need the [pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases). `fetch-maps` looks for it at `$HOME/sdk/pmtiles/pmtiles`, or set `PMTILES_BIN`. It extracts Oregon, Washington, Idaho, and California.
 
 Set `FETCH_SIMPLE_ENGLISH=1` when running `scripts/fetch-zim.sh` if you also want Simple English Wikipedia.
 
@@ -58,7 +58,7 @@ Drop files in these folders and restart Nestbox.
 | --- | --- | --- |
 | `content/wikipedia/` | `.zim` | Wikipedia snapshots from [Kiwix](https://download.kiwix.org/zim/wikipedia/) |
 | `content/preparedness/` | `.zim` | Wikipedia Medicine, Wikibooks, Appropedia, water / food / disaster packs |
-| `content/maps/` | `.pmtiles` | Offline map regions. Oregon ships as `oregon.pmtiles` |
+| `content/maps/` | `.pmtiles` | Offline maps for Oregon, Washington, Idaho, and California |
 | `content/media/literature/` | `.zim` | Project Gutenberg literature |
 | `content/media/music/` | audio | Public-domain recordings |
 | `content/media/movies/` | video | Public-domain films |
@@ -71,7 +71,7 @@ Search in the portal hits every ZIM at once. Opening a card still uses the kiwix
 
 A 128 GB stick formatted as **exFAT** holds this library. FAT32 cannot hold the preparedness files larger than 4 GB. Plugging the stick in does not start Nestbox. macOS and Windows both refuse to run a program from a flash drive on insert.
 
-The Wikipedia shelf on the stick is a pictured selection of about 15 GB: important knowledge, survival, and fun. The preparedness shelf, Oregon map, films, and music stay alongside it. Build the launchers, then copy them and the library onto the stick:
+The Wikipedia shelf on the stick is a pictured selection of about 15 GB: important knowledge, survival, and fun. The preparedness shelf, maps for Oregon, Washington, Idaho, and California, films, and music stay alongside it. Build the launchers, then copy them and the library onto the stick:
 
 ```bash
 make dist
