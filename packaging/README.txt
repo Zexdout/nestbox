@@ -34,7 +34,7 @@ with the rest of the network.
 STOP
 --------------------------------------------------
 
-Click Shut Down Nestbox in the page, wait until it says
+Click Shut down in the page, wait until it says
 the library has stopped, then eject the drive.
 
 You can also press Ctrl+C in the Nestbox window.
@@ -43,8 +43,9 @@ You can also press Ctrl+C in the Nestbox window.
 DRIVE FORMAT
 --------------------------------------------------
 
-Use a drive formatted as exFAT. FAT32 cannot hold files
-larger than 4 GB. This library fits on a 128 GB drive.
+Use a drive formatted as exFAT. This library fits on a
+128 GB drive. A drive sold as 128 GB usually shows about
+117 GB of usable space.
 
 --------------------------------------------------
 CONTENT
@@ -54,9 +55,9 @@ Wikipedia lives in:
 
   content/wikipedia/
 
-This drive carries a pictured selection of about 15 GB:
-important knowledge, survival, and fun. Add more .zim
-files there, then start Nestbox again.
+This drive carries wikipedia_en_selection_maxi.zim, a
+pictured selection of important knowledge, survival, and
+fun. Add more .zim files there, then start Nestbox again.
 
 Preparedness libraries live in:
 
