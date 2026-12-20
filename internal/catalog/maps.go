@@ -71,7 +71,7 @@ func ScanMaps(contentDir string) ([]Map, error) {
 	}
 	var maps []Map
 	for _, ent := range entries {
-		if ent.IsDir() || !strings.EqualFold(filepath.Ext(ent.Name()), ".pmtiles") {
+		if ent.IsDir() || hiddenName(ent.Name()) || !strings.EqualFold(filepath.Ext(ent.Name()), ".pmtiles") {
 			continue
 		}
 		info, err := ent.Info()

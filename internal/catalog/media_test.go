@@ -146,6 +146,21 @@ func TestScanMediaGroupsAndDroppedFiles(t *testing.T) {
 	}
 }
 
+func TestScanMediaSkipsAppleDoubleFiles(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "media", "movies", "nosferatu")
+	mustMkdir(t, root)
+	writeFile(t, filepath.Join(root, "Nosferatu.mp4"), "mp4")
+	writeFile(t, filepath.Join(root, "._Nosferatu.mp4"), "appledouble")
+	groups, err := ScanMedia(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(groups) != 1 || len(groups[0].Items) != 1 || groups[0].Items[0].Path != "movies/nosferatu/Nosferatu.mp4" {
+		t.Fatalf("groups = %+v", groups)
+	}
+}
+
 func TestScanMediaMissingDir(t *testing.T) {
 	groups, err := ScanMedia(t.TempDir())
 	if err != nil {

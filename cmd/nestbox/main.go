@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -109,7 +112,7 @@ func run() error {
 		if err == nil || err == http.ErrServerClosed {
 			return nil
 		}
-		return err
+		return listenError(cfg.PublicURL(), err)
 	case <-time.After(150 * time.Millisecond):
 	}
 
@@ -126,7 +129,7 @@ func run() error {
 		if err == nil || err == http.ErrServerClosed {
 			return nil
 		}
-		return err
+		return listenError(cfg.PublicURL(), err)
 	case <-ctx.Done():
 	}
 
@@ -144,6 +147,21 @@ func run() error {
 	case <-time.After(2 * time.Second):
 		return nil
 	}
+}
+
+func listenError(url string, err error) error {
+	if err == nil {
+		return nil
+	}
+	var op *net.OpError
+	msg := err.Error()
+	if errors.As(err, &op) && op.Err != nil {
+		msg = op.Err.Error()
+	}
+	if strings.Contains(msg, "address already in use") || strings.Contains(msg, "Only one usage of each socket address") {
+		return fmt.Errorf("Nestbox is already running at %s. Open that page, or shut it down, then start Nestbox again", url)
+	}
+	return err
 }
 
 func stopKiwix(kx *kiwix.Process) error {

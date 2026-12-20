@@ -1,6 +1,10 @@
 package catalog
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestTitleFromFilename(t *testing.T) {
 	cases := map[string]string{
@@ -53,5 +57,26 @@ func TestZimName(t *testing.T) {
 	got := zimName("wikipedia_en_100_mini_2026-04.zim")
 	if got != "wikipedia_en_100_mini" {
 		t.Fatalf("zimName = %q", got)
+	}
+}
+
+func TestScanSkipsAppleDoubleFiles(t *testing.T) {
+	dir := t.TempDir()
+	wiki := filepath.Join(dir, "wikipedia")
+	if err := os.MkdirAll(wiki, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wiki, "wikipedia_en_selection_maxi.zim"), []byte("zim"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wiki, "._wikipedia_en_selection_maxi.zim"), []byte("appledouble"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	books, err := Scan(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(books) != 1 || books[0].Filename != "wikipedia_en_selection_maxi.zim" {
+		t.Fatalf("books = %+v", books)
 	}
 }

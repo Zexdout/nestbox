@@ -110,6 +110,12 @@ func Scan(contentDir string) ([]Book, error) {
 			}
 			return err
 		}
+		if hiddenName(info.Name()) {
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		if info.IsDir() {
 			return nil
 		}
@@ -147,6 +153,10 @@ func ZIMPaths(books []Book, contentDir string) []string {
 		out = append(out, filepath.Join(contentDir, filepath.FromSlash(b.Path)))
 	}
 	return out
+}
+
+func hiddenName(name string) bool {
+	return strings.HasPrefix(name, ".")
 }
 
 func zimName(filename string) string {

@@ -97,6 +97,12 @@ func ScanMedia(contentDir string) ([]MediaGroup, error) {
 			}
 			return err
 		}
+		if hiddenName(info.Name()) {
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		if info.IsDir() {
 			if full != root && filepath.Base(full) == "literature" && filepath.Dir(full) == root {
 				return filepath.SkipDir
