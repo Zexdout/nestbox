@@ -30,6 +30,12 @@ macOS
 Nestbox listens only on this computer. It is not shared
 with the rest of the network.
 
+The page includes Tools and Games. Tools are a calculator,
+unit converter, water treatment, timer, notes, Morse code,
+and the phonetic alphabet. Games are chess, checkers,
+solitaire, and minesweeper. Notes stay in the browser on
+that computer.
+
 --------------------------------------------------
 STOP
 --------------------------------------------------
@@ -57,7 +63,9 @@ Wikipedia lives in:
 
 This drive carries wikipedia_en_selection_maxi.zim, a
 pictured selection of important knowledge, survival, and
-fun. Add more .zim files there, then start Nestbox again.
+fun, plus 100 articles each on world history, US history,
+earth science, inventions, and literature. Add more .zim
+files there, then start Nestbox again.
 
 Preparedness libraries live in:
 

@@ -63,7 +63,7 @@ export type SearchHit = {
   bookId: string;
   bookTitle: string;
   path: string;
-  kind: "title" | "search" | "media";
+  kind: "title" | "search" | "media" | "tool" | "game";
   viewerURL: string;
   contentURL: string;
 };

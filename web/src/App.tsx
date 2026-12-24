@@ -11,10 +11,13 @@ import {
   searchLibrary,
   shutdown,
 } from "./api";
+import GamesView from "./GamesView";
 import MapView from "./MapView";
 import MediaView from "./MediaView";
+import ToolsView from "./ToolsView";
+import { GAMES, GameId, TOOLS, ToolId, matchOffline } from "./offline/catalog";
 
-type Section = "home" | "reference" | "preparedness" | "media" | "maps";
+type Section = "home" | "reference" | "preparedness" | "media" | "maps" | "tools" | "games";
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "home", label: "Home" },
@@ -22,6 +25,8 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: "preparedness", label: "Preparedness" },
   { id: "media", label: "Media" },
   { id: "maps", label: "Maps" },
+  { id: "tools", label: "Tools" },
+  { id: "games", label: "Games" },
 ];
 
 export default function App() {
@@ -36,6 +41,8 @@ export default function App() {
   const [activeMap, setActiveMap] = useState<MapItem | null>(null);
   const [activeMedia, setActiveMedia] = useState<MediaGroup | null>(null);
   const [activeMediaPath, setActiveMediaPath] = useState<string | null>(null);
+  const [activeTool, setActiveTool] = useState<ToolId | null>(null);
+  const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeTitle, setActiveTitle] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,10 +79,32 @@ export default function App() {
     setSearching(true);
     setError(null);
     clearReader();
+    const local = matchOffline(q);
+    const localHits: SearchHit[] = [
+      ...local.tools.map((item) => ({
+        title: item.title,
+        bookId: `tool:${item.id}`,
+        bookTitle: "Tools",
+        path: item.id,
+        kind: "tool" as const,
+        viewerURL: `tool:${item.id}`,
+        contentURL: "",
+      })),
+      ...local.games.map((item) => ({
+        title: item.title,
+        bookId: `game:${item.id}`,
+        bookTitle: "Games",
+        path: item.id,
+        kind: "game" as const,
+        viewerURL: `game:${item.id}`,
+        contentURL: "",
+      })),
+    ];
     try {
       const results = await searchLibrary(q);
-      setHits(results);
+      setHits([...localHits, ...results]);
     } catch (err) {
+      setHits(localHits);
       setError(err instanceof Error ? err.message : "Search failed.");
     } finally {
       setSearching(false);
@@ -89,6 +118,8 @@ export default function App() {
     setActiveMap(null);
     setActiveMedia(null);
     setActiveMediaPath(null);
+    setActiveTool(null);
+    setActiveGame(null);
   }
 
   function openBook(book: Book) {
@@ -96,6 +127,8 @@ export default function App() {
     setActiveTitle(book.title);
     setActiveMap(null);
     setActiveMedia(null);
+    setActiveTool(null);
+    setActiveGame(null);
     setReaderURL(book.viewerURL);
   }
 
@@ -104,6 +137,8 @@ export default function App() {
     setActiveTitle(item.title);
     setReaderURL(null);
     setActiveMedia(null);
+    setActiveTool(null);
+    setActiveGame(null);
     setActiveMap(item);
   }
 
@@ -112,11 +147,43 @@ export default function App() {
     setActiveTitle(group.title);
     setActiveMap(null);
     setReaderURL(null);
+    setActiveTool(null);
+    setActiveGame(null);
     setActiveMedia(group);
     setActiveMediaPath(path ?? group.items[0]?.path ?? null);
   }
 
+  function openTool(id: ToolId) {
+    const item = TOOLS.find((tool) => tool.id === id);
+    setActiveId(`tool:${id}`);
+    setActiveTitle(item?.title ?? "Tool");
+    setActiveMap(null);
+    setActiveMedia(null);
+    setReaderURL(null);
+    setActiveGame(null);
+    setActiveTool(id);
+  }
+
+  function openGame(id: GameId) {
+    const item = GAMES.find((game) => game.id === id);
+    setActiveId(`game:${id}`);
+    setActiveTitle(item?.title ?? "Game");
+    setActiveMap(null);
+    setActiveMedia(null);
+    setReaderURL(null);
+    setActiveTool(null);
+    setActiveGame(id);
+  }
+
   function openHit(hit: SearchHit) {
+    if (hit.kind === "tool") {
+      openTool(hit.path as ToolId);
+      return;
+    }
+    if (hit.kind === "game") {
+      openGame(hit.path as GameId);
+      return;
+    }
     if (hit.kind === "media") {
       const group = media.find((item) => item.id === hit.bookId);
       if (group) {
@@ -128,6 +195,8 @@ export default function App() {
     setActiveTitle(hit.title);
     setActiveMap(null);
     setActiveMedia(null);
+    setActiveTool(null);
+    setActiveGame(null);
     setReaderURL(hit.contentURL || hit.viewerURL);
   }
 
@@ -169,7 +238,7 @@ export default function App() {
   const movies = useMemo(() => media.filter((group) => group.kind === "movie"), [media]);
   const television = useMemo(() => media.filter((group) => group.kind === "television"), [media]);
   const sheetMusic = useMemo(() => media.filter((group) => group.kind === "sheet-music"), [media]);
-  const reading = Boolean(readerURL || activeMap || activeMedia);
+  const reading = Boolean(readerURL || activeMap || activeMedia || activeTool || activeGame);
 
   if (stopped) {
     return (
@@ -196,7 +265,7 @@ export default function App() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search every book on this drive"
+            placeholder="Search books, tools, and games"
             aria-label="Search the offline library"
             autoComplete="off"
           />
@@ -251,7 +320,7 @@ export default function App() {
                 {hits.map((hit) => (
                   <button
                     key={`${hit.bookId}-${hit.path}-${hit.title}`}
-                    className={activeId === hit.viewerURL ? "card active" : "card"}
+                    className={activeId === hit.viewerURL || activeId === hit.bookId ? "card active" : "card"}
                     type="button"
                     onClick={() => openHit(hit)}
                   >
@@ -260,7 +329,18 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              {reading ? <Reader activeTitle={activeTitle} onBack={clearReader} map={activeMap} media={activeMedia} mediaPath={activeMediaPath} readerURL={readerURL} /> : null}
+              {reading ? (
+                <Reader
+                  activeTitle={activeTitle}
+                  onBack={clearReader}
+                  map={activeMap}
+                  media={activeMedia}
+                  mediaPath={activeMediaPath}
+                  readerURL={readerURL}
+                  tool={activeTool}
+                  game={activeGame}
+                />
+              ) : null}
             </div>
           )}
         </main>
@@ -290,6 +370,16 @@ export default function App() {
               <span className="home-kicker">Maps</span>
               <span className="home-title">Oregon, Washington, Idaho, California</span>
               <span className="muted">{countLabel(maps.length, "map", "maps")}</span>
+            </button>
+            <button type="button" className="home-card" onClick={() => goSection("tools")}>
+              <span className="home-kicker">Tools</span>
+              <span className="home-title">Calculator, water, notes, and codes</span>
+              <span className="muted">{countLabel(TOOLS.length, "tool", "tools")}</span>
+            </button>
+            <button type="button" className="home-card" onClick={() => goSection("games")}>
+              <span className="home-kicker">Games</span>
+              <span className="home-title">Chess, checkers, solitaire, minesweeper</span>
+              <span className="muted">{countLabel(GAMES.length, "game", "games")}</span>
             </button>
           </div>
         </main>
@@ -367,6 +457,26 @@ export default function App() {
                   )}
                 </>
               ) : null}
+              {section === "tools" ? (
+                <OfflineShelf
+                  title="Tools"
+                  lede="Utilities that stay on this computer."
+                  items={TOOLS}
+                  activeId={activeId}
+                  prefix="tool"
+                  onOpen={openTool}
+                />
+              ) : null}
+              {section === "games" ? (
+                <OfflineShelf
+                  title="Games"
+                  lede="Classic games with original Nestbox boards."
+                  items={GAMES}
+                  activeId={activeId}
+                  prefix="game"
+                  onOpen={openGame}
+                />
+              ) : null}
             </div>
             {reading ? (
               <Reader
@@ -376,6 +486,8 @@ export default function App() {
                 media={activeMedia}
                 mediaPath={activeMediaPath}
                 readerURL={readerURL}
+                tool={activeTool}
+                game={activeGame}
               />
             ) : (
               <div className="reader-empty desktop-only">
@@ -481,6 +593,44 @@ function MediaGroupShelf({
   );
 }
 
+function OfflineShelf<T extends string>({
+  title,
+  lede,
+  items,
+  activeId,
+  prefix,
+  onOpen,
+}: {
+  title: string;
+  lede: string;
+  items: { id: T; title: string; description: string }[];
+  activeId: string | null;
+  prefix: string;
+  onOpen: (id: T) => void;
+}) {
+  return (
+    <>
+      <div className="stage-head compact">
+        <h1>{title}</h1>
+        <p className="lede">{lede}</p>
+      </div>
+      <div className="cards">
+        {items.map((item) => (
+          <button
+            key={item.id}
+            className={activeId === `${prefix}:${item.id}` ? "card active" : "card"}
+            type="button"
+            onClick={() => onOpen(item.id)}
+          >
+            <p className="card-title">{item.title}</p>
+            <p className="muted">{item.description}</p>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Reader({
   activeTitle,
   onBack,
@@ -488,6 +638,8 @@ function Reader({
   media,
   mediaPath,
   readerURL,
+  tool,
+  game,
 }: {
   activeTitle: string | null;
   onBack: () => void;
@@ -495,6 +647,8 @@ function Reader({
   media: MediaGroup | null;
   mediaPath: string | null;
   readerURL: string | null;
+  tool: ToolId | null;
+  game: GameId | null;
 }) {
   return (
     <section className="reader" aria-label="Reader">
@@ -508,6 +662,10 @@ function Reader({
         <MapView key={map.id} map={map} />
       ) : media ? (
         <MediaView key={media.id} group={media} activePath={mediaPath} />
+      ) : tool ? (
+        <ToolsView key={tool} id={tool} />
+      ) : game ? (
+        <GamesView key={game} id={game} />
       ) : readerURL ? (
         <iframe key={readerURL} title="Offline reader" src={readerURL} />
       ) : null}

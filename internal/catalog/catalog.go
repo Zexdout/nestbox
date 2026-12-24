@@ -29,7 +29,7 @@ type knownBook struct {
 var knownBooks = map[string]knownBook{
 	"wikipedia_en_selection_maxi": {
 		Title:       "Wikipedia selection",
-		Description: "Important knowledge, survival, and fun from English Wikipedia, with pictures.",
+		Description: "Important knowledge, survival, fun, world history, US history, earth science, inventions, and literature from English Wikipedia, with pictures.",
 	},
 	"wikipedia_en_medicine_maxi": {
 		Title:       "Wikipedia Medicine",

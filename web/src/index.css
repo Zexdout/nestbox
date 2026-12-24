@@ -30,7 +30,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -485,6 +487,294 @@ a {
   text-align: center;
 }
 
+.tool-pane,
+.game-pane {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.65rem;
+}
+
+.result {
+  margin: 0.4rem 0 0.8rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.calc-display {
+  margin: 0 0 0.75rem;
+  padding: 0.8rem 0.9rem;
+  background: #1c1915;
+  color: #f7f4ee;
+  border-radius: 12px;
+  text-align: right;
+  font-size: 1.6rem;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.calc-key,
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+  padding: 0.7rem 0.6rem;
+  color: inherit;
+}
+
+.calc-key.wide {
+  grid-column: 1 / -1;
+}
+
+.chip.active,
+.calc-key:hover,
+.chip:hover {
+  background: #eef5f0;
+  border-color: #b7cfc2;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.timer-face {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.notes-pane {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) 1fr;
+  gap: 0.85rem;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.checklist li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.checklist input[type="text"],
+.checklist input:not([type="checkbox"]) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+}
+
+.phonetic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.25rem 0.75rem;
+}
+
+.phonetic-grid p {
+  margin: 0;
+}
+
+.game-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.game-bar p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.board {
+  display: grid;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.chess-board {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.square {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  font-size: clamp(1.1rem, 4vw, 1.8rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.square.light {
+  background: #efe6d6;
+}
+
+.square.dark {
+  background: #7d9a78;
+}
+
+.square.selected {
+  outline: 3px solid #1f4d3a;
+  outline-offset: -3px;
+}
+
+.square.target {
+  box-shadow: inset 0 0 0 3px #c4a15a;
+}
+
+.checker {
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  display: block;
+}
+
+.checker.w {
+  background: #f4efe6;
+  border: 2px solid #cfc3b0;
+}
+
+.checker.b {
+  background: #2b2722;
+}
+
+.checker.king {
+  box-shadow: inset 0 0 0 3px #c4a15a;
+}
+
+.solitaire-top,
+.solitaire-table {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.solitaire-top {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-bottom: 0.8rem;
+}
+
+.solitaire-pile {
+  position: relative;
+  min-height: 12rem;
+}
+
+.playing-card {
+  appearance: none;
+  width: 100%;
+  min-height: 3.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.playing-card.stacked {
+  position: absolute;
+  left: 0;
+}
+
+.playing-card.back {
+  background: #1f4d3a;
+  color: #f7f4ee;
+}
+
+.playing-card.red {
+  color: #8a3b2a;
+}
+
+.playing-card.selected {
+  outline: 2px solid #1f4d3a;
+}
+
+.playing-card.empty {
+  color: var(--muted);
+  background: #f7f3ec;
+}
+
+.mine-board {
+  display: grid;
+  grid-template-columns: repeat(9, 2rem);
+  gap: 2px;
+}
+
+.mine-cell {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #cfc6b8;
+  background: #e7efe9;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.mine-cell.open {
+  background: #fffcf7;
+}
+
+.mine-cell.boom {
+  background: #f3d2cb;
+}
+
 .colophon {
   padding: 0.75rem 1.25rem 1rem;
   font-size: 0.75rem;
@@ -519,5 +809,9 @@ a {
   .reader,
   .reader-empty {
     min-height: 70vh;
+  }
+
+  .notes-pane {
+    grid-template-columns: 1fr;
   }
 }

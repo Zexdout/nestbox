@@ -4,7 +4,7 @@ Plug in. Open. Know.
 
 An offline library that runs on this computer from a USB drive or a local checkout. No install, no account, no subscription, and no internet after the content is on disk.
 
-Nestbox is a localhost Go server with a React portal. It launches [kiwix-serve](https://kiwix.org/) for Wikipedia and other ZIM libraries, and MapLibre for offline maps.
+Nestbox is a localhost Go server with a React portal. It launches [kiwix-serve](https://kiwix.org/) for Wikipedia and other ZIM libraries, and MapLibre for offline maps. The page also includes offline tools and classic games.
 
 It listens only on `127.0.0.1`. Nothing is shared with the rest of the network.
 
@@ -66,7 +66,15 @@ Drop files in these folders and restart Nestbox.
 | `content/media/television/` | video | Public-domain television |
 | `content/media/sheet-music/` | `.pdf` | Public-domain sheet music |
 
-Search in the portal hits every ZIM at once. Opening a card still uses the kiwix reader; maps open in the built-in MapLibre view.
+Search in the portal hits every ZIM at once, plus the built-in tools and games. Opening a card still uses the kiwix reader; maps open in the built-in MapLibre view.
+
+## Tools and games
+
+These stay inside the Nestbox page. They work with no internet.
+
+Tools: calculator, unit converter, water treatment with unscented bleach, timer, notes and checklists, Morse code, and the NATO phonetic alphabet. Notes are saved in the browser on that computer.
+
+Games: chess, checkers, Klondike solitaire, and minesweeper. Nestbox draws its own boards. Chess and checkers are two players on the same computer.
 
 ## USB drive
 
@@ -149,7 +157,7 @@ Then copy the library into `content/` on the drive:
 | `content/media/` | `content/media/` |
 | The Wikipedia `.zim` you want on the stick | `content/wikipedia/` |
 
-The finished Nestbox stick uses `content/wikipedia/wikipedia_en_selection_maxi.zim`. That file lives on the stick. The repo keeps `wikipedia_en_100_2026-08.zim` for local testing, and `copy-drive` leaves that sample behind. For a blank stick, copy the selection ZIM from an existing Nestbox drive, or clone the whole stick with `SOURCE=`.
+The finished Nestbox stick uses `content/wikipedia/wikipedia_en_selection_maxi.zim`. That file lives on the stick. It holds pictured articles on important knowledge, survival, and fun, plus 100 articles each on world history, US history, earth science, inventions, and literature. The repo keeps `wikipedia_en_100_2026-08.zim` for local testing, and `copy-drive` leaves that sample behind. For a blank stick, copy the selection ZIM from an existing Nestbox drive, or clone the whole stick with `SOURCE=`.
 
 Leave the launchers at the top of the drive. A finished stick looks like this:
 
@@ -188,7 +196,7 @@ The first launch may need approval:
 xattr -dr com.apple.quarantine /Volumes/Nestbox
 ```
 
-Nestbox listens only on this computer. Use the page to open Reference, Preparedness, Media, and Maps, or search across the books.
+Nestbox listens only on this computer. Use the page to open Reference, Preparedness, Media, Maps, Tools, and Games, or search across the books.
 
 ### 5. Stop and eject
 
