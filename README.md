@@ -46,6 +46,7 @@ That fetches six Project Gutenberg literature libraries, the Musopen collection 
 | `make fetch-media` | Public-domain literature, music, films, television, and sheet music |
 | `make dist` | USB launchers in `dist-usb/NESTBOX` |
 | `make copy-drive VOLUME=/Volumes/Nestbox` | Copy launchers and the library onto an exFAT stick |
+| `make public-download` | Build a cleaned library archive for a large-file host |
 
 State maps need the [pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases). `fetch-maps` looks for it at `$HOME/sdk/pmtiles/pmtiles`, or set `PMTILES_BIN`. It extracts Oregon, Washington, Idaho, and California.
 
@@ -229,4 +230,6 @@ Wikipedia, Wikibooks, and Appropedia are CC BY-SA. See `licenses/` and `packagin
 
 Map data is © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Tiles by [Protomaps](https://protomaps.com/).
 
-The Wikipedia reader uses kiwix-serve, which is GNU GPL v3. Nestbox launches it as a separate program; it is not compiled into Nestbox.
+The Wikipedia reader uses kiwix-serve, which is GNU GPL v3. Nestbox launches it as a separate program; it is not compiled into Nestbox. The matching kiwix-serve source is listed in `packaging/licenses/kiwix-SOURCE.txt`.
+
+Some films in the media shelf are marked public domain in the United States and may still be copyrighted in other countries.

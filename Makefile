@@ -3,7 +3,7 @@ ifeq ($(wildcard $(GO)),)
 GO := go
 endif
 
-.PHONY: all setup web nestbox test dist fetch-kiwix fetch-zim fetch-maps fetch-preparedness fetch-media run copy-drive
+.PHONY: all setup web nestbox test dist fetch-kiwix fetch-zim fetch-maps fetch-preparedness fetch-media run copy-drive public-download
 
 all: nestbox
 
@@ -44,3 +44,6 @@ dist: web
 
 copy-drive:
 	VOLUME="$(VOLUME)" SOURCE="$(SOURCE)" ./packaging/copy-to-drive.sh
+
+public-download: dist
+	SOURCE="$(SOURCE)" OUT="$(OUT)" ./packaging/make-public-download.sh

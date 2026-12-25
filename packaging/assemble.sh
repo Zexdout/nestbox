@@ -73,6 +73,7 @@ if [[ -d "$ROOT/licenses" ]]; then
   cp "$ROOT/licenses/"* "$DIST/licenses/" 2>/dev/null || true
 fi
 cp "$ROOT/packaging/licenses/"* "$DIST/licenses/" 2>/dev/null || true
+cp "$ROOT/LICENSE" "$DIST/licenses/Nestbox-MIT.txt"
 
 echo "USB launchers assembled at $DIST"
 echo "Copy them and the library with: make copy-drive VOLUME=/Volumes/Nestbox"

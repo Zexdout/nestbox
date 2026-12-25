@@ -112,7 +112,11 @@ Map data is © OpenStreetMap contributors, ODbL. See licenses/.
 
 The Wikipedia reader uses kiwix-serve, which is GNU GPL v3.
 Nestbox launches it as a separate program; it is not compiled
-into Nestbox.
+into Nestbox. The matching kiwix-serve source is listed in
+licenses/kiwix-SOURCE.txt.
+
+Some films on this drive are marked public domain in the
+United States and may still be copyrighted in other countries.
 
 --------------------------------------------------
 TROUBLESHOOTING

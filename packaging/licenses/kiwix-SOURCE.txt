@@ -1,0 +1,19 @@
+kiwix-serve source
+==================
+
+This drive includes kiwix-serve, a separate program used to read
+Wikipedia and other ZIM files. kiwix-serve is licensed under the
+GNU General Public License version 3. See kiwix-GPL-3.0.txt.
+
+Nestbox launches kiwix-serve. It is not compiled into Nestbox.
+
+Binaries on this drive:
+  macOS Apple Silicon and Intel: kiwix-tools 3.8.2
+  Windows x64: kiwix-tools 3.8.1
+
+Corresponding source and the same release binaries:
+  https://github.com/kiwix/kiwix-tools
+  https://download.kiwix.org/release/kiwix-tools/
+
+The Kiwix project publishes those releases. Nestbox does not
+modify kiwix-serve.
