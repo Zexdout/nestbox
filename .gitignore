@@ -12,6 +12,7 @@
 *.zim
 *.pmtiles
 /content/media/
+/content-lite/media/
 /app/services/kiwix/**
 !/app/services/kiwix/.gitkeep
 !/app/services/kiwix/**/.gitkeep

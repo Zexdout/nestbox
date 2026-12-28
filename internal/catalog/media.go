@@ -12,7 +12,7 @@ import (
 	"unicode"
 )
 
-// MediaItem is one audio, video, or sheet-music file on disk.
+// MediaItem is one audio, video, sheet-music, or literature PDF file on disk.
 type MediaItem struct {
 	ID         string `json:"id"`
 	Title      string `json:"title"`
@@ -67,7 +67,8 @@ var mediaExtKind = map[string]string{
 
 // ScanMedia reads content/media. catalog.json supplies titles. Files dropped
 // in by hand still appear, titled from the filename. Literature ZIMs are
-// ignored here; Scan picks those up as books.
+// ignored here; Scan picks those up as books. Literature PDFs are listed
+// as public-domain books.
 func ScanMedia(contentDir string) ([]MediaGroup, error) {
 	root := filepath.Join(contentDir, "media")
 	entries, err := readMediaCatalog(filepath.Join(root, "catalog.json"))
@@ -104,9 +105,6 @@ func ScanMedia(contentDir string) ([]MediaGroup, error) {
 			return nil
 		}
 		if info.IsDir() {
-			if full != root && filepath.Base(full) == "literature" && filepath.Dir(full) == root {
-				return filepath.SkipDir
-			}
 			return nil
 		}
 		rel, err := filepath.Rel(root, full)
@@ -183,6 +181,8 @@ func itemFromFile(rel string, size int64) MediaItem {
 		collection = folderLabel(rel, "television", "Television")
 	case "sheet-music":
 		creator = folderLabel(rel, "sheet-music", "")
+	case "literature":
+		collection = "Public-domain books"
 	}
 	return MediaItem{
 		ID:         slug(rel),
@@ -221,7 +221,7 @@ func groupMedia(items []MediaItem) []MediaGroup {
 	for _, key := range order {
 		g := buckets[key]
 		sort.Slice(g.Items, func(i, j int) bool {
-			if g.Kind == "sheet-music" || g.Kind == "movie" {
+			if g.Kind == "sheet-music" || g.Kind == "movie" || g.Kind == "literature" {
 				return g.Items[i].Title < g.Items[j].Title
 			}
 			if g.Items[i].Path != g.Items[j].Path {
@@ -261,6 +261,8 @@ func groupKey(item MediaItem) (string, string) {
 			title = "Sheet music"
 		}
 		return "sheet-music\x00" + title, title
+	case "literature":
+		return "literature\x00" + item.Path, item.Title
 	default:
 		return "movie\x00" + item.Path, item.Title
 	}
@@ -274,6 +276,11 @@ func groupDescription(g MediaGroup) string {
 		return countNoun(len(g.Items), "episode", "episodes")
 	case "sheet-music":
 		return countNoun(len(g.Items), "score", "scores")
+	case "literature":
+		if len(g.Items) == 1 && g.Items[0].Creator != "" {
+			return g.Items[0].Creator
+		}
+		return countNoun(len(g.Items), "book", "books")
 	default:
 		if len(g.Items) == 0 {
 			return "Public-domain film"
@@ -310,6 +317,8 @@ func kindOrder(kind string) int {
 		return 2
 	case "sheet-music":
 		return 3
+	case "literature":
+		return 4
 	default:
 		return 9
 	}
@@ -327,6 +336,10 @@ func kindFromRel(rel string) string {
 			return "television"
 		case "sheet-music":
 			return "sheet-music"
+		case "literature":
+			if strings.EqualFold(path.Ext(rel), ".pdf") {
+				return "literature"
+			}
 		}
 	}
 	if kind, ok := mediaExtKind[strings.ToLower(path.Ext(rel))]; ok {
@@ -372,7 +385,7 @@ func allowedMediaExt(rel string) bool {
 
 func knownMediaKind(kind string) bool {
 	switch kind {
-	case "music", "movie", "television", "sheet-music":
+	case "music", "movie", "television", "sheet-music", "literature":
 		return true
 	default:
 		return false

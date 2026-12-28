@@ -40,7 +40,7 @@ export type MediaItem = {
   creator?: string;
   year?: string;
   collection?: string;
-  kind: "music" | "movie" | "television" | "sheet-music";
+  kind: "music" | "movie" | "television" | "sheet-music" | "literature";
   filename: string;
   path: string;
   sizeBytes: number;

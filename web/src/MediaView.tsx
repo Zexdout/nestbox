@@ -40,7 +40,7 @@ export default function MediaView({
       ))}
     </ol>
   ) : null;
-  const sheet = group.kind === "sheet-music";
+  const sheet = group.kind === "sheet-music" || group.kind === "literature";
   return (
     <div className={sheet ? "media-pane sheet" : "media-pane"}>
       <div className="media-heading">

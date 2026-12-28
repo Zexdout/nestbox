@@ -238,6 +238,7 @@ export default function App() {
   const movies = useMemo(() => media.filter((group) => group.kind === "movie"), [media]);
   const television = useMemo(() => media.filter((group) => group.kind === "television"), [media]);
   const sheetMusic = useMemo(() => media.filter((group) => group.kind === "sheet-music"), [media]);
+  const literaturePdfs = useMemo(() => media.filter((group) => group.kind === "literature"), [media]);
   const reading = Boolean(readerURL || activeMap || activeMedia || activeTool || activeGame);
 
   if (stopped) {
@@ -422,6 +423,15 @@ export default function App() {
                       activeId={activeId}
                       onOpen={openBook}
                       compact
+                    />
+                  ) : null}
+                  {literaturePdfs.length > 0 ? (
+                    <MediaGroupShelf
+                      title="Literature"
+                      groups={literaturePdfs}
+                      activeId={activeId}
+                      empty="No PDF books yet."
+                      onOpen={openMedia}
                     />
                   ) : null}
                   {music.length > 0 ? <MediaGroupShelf title="Music" groups={music} activeId={activeId} empty="No recordings yet." onOpen={openMedia} /> : null}
