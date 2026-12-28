@@ -35,6 +35,14 @@ make fetch-media
 
 That fetches six Project Gutenberg literature libraries, the Musopen collection and a Chopin set, 17 public-domain films, Life with Elizabeth, and two Rocky Jones features, plus Mutopia scores marked Public Domain. An Archive item is skipped unless its metadata says it is public domain, which is why the unlabeled full Rocky Jones episode upload is not included. Some of the films are still copyrighted outside the United States. Start Nestbox again after the download.
 
+Nestbox lite is a smaller library that stays at or under 10 GB:
+
+```bash
+make lite
+```
+
+Lite keeps the four state maps, Wikipedia Medicine, Appropedia, and the water, food, knots, survival-medicine, and post-disaster packs. It uses the 100-article Wikipedia sample and 100 public-domain PDF books from Project Gutenberg. It leaves out full Wikibooks, the large Wikipedia selection, music, films, television, and sheet music. `make fetch-lite` needs Python 3 and Google Chrome when a Gutenberg title has no official PDF.
+
 ### Make targets
 
 | Target | What it does |
@@ -47,6 +55,8 @@ That fetches six Project Gutenberg literature libraries, the Musopen collection 
 | `make dist` | USB launchers in `dist-usb/NESTBOX` |
 | `make copy-drive VOLUME=/Volumes/Nestbox` | Copy launchers and the library onto an exFAT stick |
 | `make public-download` | Build a cleaned library archive for a large-file host |
+| `make lite` | Fetch the 10 GB Nestbox lite library and build launchers |
+| `make copy-drive-lite VOLUME=/Volumes/Nestbox` | Copy Nestbox lite onto an exFAT stick |
 
 State maps need the [pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases). `fetch-maps` looks for it at `$HOME/sdk/pmtiles/pmtiles`, or set `PMTILES_BIN`. It extracts Oregon, Washington, Idaho, and California.
 
@@ -61,7 +71,7 @@ Drop files in these folders and restart Nestbox.
 | `content/wikipedia/` | `.zim` | Wikipedia snapshots from [Kiwix](https://download.kiwix.org/zim/wikipedia/) |
 | `content/preparedness/` | `.zim` | Wikipedia Medicine, Wikibooks, Appropedia, water / food / disaster packs |
 | `content/maps/` | `.pmtiles` | Offline maps for Oregon, Washington, Idaho, and California |
-| `content/media/literature/` | `.zim` | Project Gutenberg literature |
+| `content/media/literature/` | `.zim` or `.pdf` | Project Gutenberg literature |
 | `content/media/music/` | audio | Public-domain recordings |
 | `content/media/movies/` | video | Public-domain films |
 | `content/media/television/` | video | Public-domain television |
@@ -79,7 +89,7 @@ Games: chess, checkers, Klondike solitaire, and minesweeper. Nestbox draws its o
 
 ## USB drive
 
-Use a 128 GB flash drive formatted as **exFAT**. A drive sold as 128 GB usually shows about 117 GB of usable space. The finished Nestbox stick currently uses about 15 GB.
+Use a 128 GB flash drive formatted as **exFAT**. A drive sold as 128 GB usually shows about 117 GB of usable space. The finished Nestbox stick currently uses about 15 GB. Nestbox lite stays at or under 10 GB.
 
 Plugging the drive in does not start Nestbox. Open the drive and start it yourself.
 

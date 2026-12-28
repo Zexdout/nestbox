@@ -30,6 +30,7 @@ func TestScanMediaGroupsAndDroppedFiles(t *testing.T) {
 	writeFile(t, filepath.Join(root, "sheet-music", "BachJS", "prelude.pdf"), "pdf")
 	writeFile(t, filepath.Join(root, "sheet-music", "extra.pdf"), "pdf")
 	writeFile(t, filepath.Join(root, "literature", "gutenberg_en_lcc-pr_2026-03.zim"), "zim")
+	writeFile(t, filepath.Join(root, "literature", "Pride and Prejudice.pdf"), "pdf")
 	writeFile(t, filepath.Join(root, "catalog.json"), `{
 	  "items": [
 	    {
@@ -143,6 +144,13 @@ func TestScanMediaGroupsAndDroppedFiles(t *testing.T) {
 	}
 	if !foundExtra {
 		t.Fatal("dropped-in score was not listed")
+	}
+	books := byKind["literature"]
+	if len(books) != 1 || books[0].Title != "Pride and Prejudice" || books[0].Description != "1 book" {
+		t.Fatalf("literature = %+v", books)
+	}
+	if books[0].Items[0].Path != "literature/Pride and Prejudice.pdf" {
+		t.Fatalf("literature item = %+v", books[0].Items)
 	}
 }
 

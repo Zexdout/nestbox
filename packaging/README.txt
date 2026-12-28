@@ -51,7 +51,8 @@ DRIVE FORMAT
 
 Use a drive formatted as exFAT. This library fits on a
 128 GB drive. A drive sold as 128 GB usually shows about
-117 GB of usable space.
+117 GB of usable space. Nestbox lite stays at or under
+10 GB.
 
 --------------------------------------------------
 CONTENT
@@ -87,11 +88,18 @@ files, then start Nestbox again.
 
 Public-domain media lives in:
 
-  content/media/literature/     Project Gutenberg books (.zim)
+  content/media/literature/     Project Gutenberg books (.zim or .pdf)
   content/media/music/          recordings
   content/media/movies/         films
   content/media/television/     television
   content/media/sheet-music/    scores (.pdf)
+
+A Nestbox lite drive stays at or under 10 GB. It keeps the
+four state maps, Wikipedia Medicine, Appropedia, the small
+survival packs, the 100-article Wikipedia sample, and 100
+public-domain PDF books. Lite does not include full Wikibooks,
+the large Wikipedia selection, music, films, television, or
+sheet music.
 
 Literature is from Project Gutenberg. Recordings are from
 Musopen. Sheet music is from the Mutopia Project. Films
